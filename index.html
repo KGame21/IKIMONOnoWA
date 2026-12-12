@@ -62,7 +62,7 @@ button{cursor:pointer}
   <div class="stat"><span>ポイント</span><b id="dPts">0</b></div>
   <div class="stat health"><span>健康度 <b id="dHealthN" style="font-size:12px">50</b></span><div class="hb"><i id="dHealth"></i></div></div>
   <div class="stat cnt"><span>いま</span><b id="dCount" style="font-size:14px">0種 0頭</b></div>
-  <nav class="menu" aria-label="メニュー"><button id="mBgm" aria-pressed="false" title="BGMのオン・オフ">♪ BGM</button><button id="mZukan">図鑑</button><button id="mStats">統計</button><button id="mSettings">設定</button><button id="mSave">保存</button><button id="mNew">新しいゲーム</button><button id="mHelp" aria-label="遊び方">？</button></nav>
+  <nav class="menu" aria-label="メニュー"><button id="mZukan">📖 図鑑</button><button id="mStats">📈 統計</button><button id="mSettings">⚙ 設定</button><button id="mSave">💾 保存</button><button id="mNew">新しいゲーム</button><button id="mHelp">❓ 遊び方</button><button id="mBgm" aria-pressed="false" title="BGMのオン・オフ">♪ BGM</button></nav>
 </header>
 
 <style>
@@ -90,6 +90,16 @@ button{cursor:pointer}
 .btn:hover{border-color:var(--top2)}.btn.primary{background:var(--sun);border-color:#d99c08;color:#3a2a00}.btn.danger{color:var(--bad)}.btn.on{background:var(--sun);color:#3a2a00}
 .btn.wide{width:100%}.btn.big{font-size:17px;padding:10px 22px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row.end{justify-content:flex-end}
+.card .cnt{grid-area:sub;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.card[aria-expanded=true]{border-radius:12px 12px 0 0}
+.cardx{border:2px solid var(--sun);border-top:0;margin-top:-8px;border-radius:0 0 12px 12px;padding:6px 10px 8px;background:color-mix(in srgb,var(--sun) 6%,var(--panel));font-size:12.5px}
+.cardx .facts{margin:4px 0;font-size:12px}.cardx .chip{font-size:11.5px;padding:1px 7px;margin:1px}.chip.none{opacity:.5}.chip b{font-variant-numeric:tabular-nums}
+.big2{font-size:22px;font-weight:800;margin:2px 0;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.big2 small{font-size:12px;font-weight:400;color:var(--muted)}.big2.sm{font-size:14px}
+.sexes{display:flex;gap:8px;font-size:12.5px;font-weight:400}
+.risk{margin:2px 0 4px;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,#e0523a 15%,var(--panel));color:#b3321f;font-weight:700;font-size:12px}
+.row.tight{margin-top:4px;gap:6px}.btn.sm{min-height:32px;padding:3px 12px;font-size:12.5px}
+.viewonly{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);padding:2px 2px 4px}.viewonly input{width:18px;height:18px}
+.sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.sizes button{border:1px solid var(--line);background:var(--panel2);border-radius:9px;min-height:44px;font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}.sizes button small{font-size:10px;font-weight:400}.sizes button.on{background:var(--sky);border-color:var(--sky);color:#fff}
 </style>
 <aside id="left" aria-label="配置パレット"><div id="ptabs" role="tablist"></div><div id="pbody"></div></aside>
 
@@ -102,26 +112,58 @@ button{cursor:pointer}
 #layers{display:flex;flex-wrap:wrap;gap:3px;max-width:168px}
 #layers button{border:0;border-radius:7px;background:rgba(255,255,255,.14);color:#fff;font-size:11.5px;padding:3px 6px;min-height:26px}
 #layers button.on{background:var(--sun);color:#3a2a00}
-#layerName{color:#ffe08a;font-size:11.5px;min-height:1em}
+#layerName{color:#ffe08a;font-size:11px;line-height:1.35;width:168px;min-height:2.7em;white-space:pre-line;overflow-wrap:anywhere}#layerName:empty{display:none}
 .zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px}
 .zoom button{width:40px;height:40px;border-radius:10px;border:0;background:rgba(20,32,26,.78);color:#fff;font-size:18px;font-weight:800}
 #toasts{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;display:flex;flex-direction:column-reverse;gap:6px;width:min(520px,calc(100% - 200px));pointer-events:none}
 .toast{background:rgba(20,32,26,.92);color:#fff;border-radius:12px;padding:8px 14px;font-size:14px;border-left:5px solid var(--sky);transition:opacity .4s,transform .4s;animation:tin .3s}
 .toast.good{border-color:#5bbf5a}.toast.bad{border-color:#ff6a5a}.toast.warn{border-color:var(--sun)}.toast.out{opacity:0;transform:translateY(8px)}
 @keyframes tin{from{opacity:0;transform:translateY(10px)}}
+#tut{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(440px,calc(100% - 80px));background:var(--panel);color:var(--ink);border-radius:14px;padding:10px 14px 12px;box-shadow:0 8px 30px rgba(0,0,0,.35);border:2px solid var(--sun);z-index:6}
+#tut h3{margin:2px 0 4px;font-size:16px}#tut p{margin:0;font-size:13.5px;line-height:1.55}.tut-k{font-size:11px;color:var(--muted);font-weight:700}.tut-p{font-weight:800;color:var(--top2);font-size:13px;margin-top:4px}.tut-p:empty{display:none}
+.tut-b{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+.tut-hl{outline:3px solid var(--sun)!important;outline-offset:-3px;animation:tutp 1.2s ease-in-out infinite}
+@keyframes tutp{50%{outline-color:rgba(244,180,26,.25)}}
 body.crisis #stage{box-shadow:inset 0 0 0 4px #e0523a}
 </style>
 <main id="stage" aria-label="大地">
   <canvas id="cv"></canvas>
   <div id="hint" hidden></div>
-  <div class="zoom"><button id="zoomIn" aria-label="拡大">＋</button><button id="zoomOut" aria-label="縮小">－</button><button id="zoomFit" aria-label="全体を表示" style="font-size:13px">全体</button></div>
+  <div class="zoom"><button id="zoomIn" aria-label="拡大">＋</button><button id="zoomOut" aria-label="縮小">－</button><button id="zoomFit" aria-label="全体を表示" title="全体を表示" style="font-size:13px">全体</button><button id="zoomCenter" aria-label="地図を真ん中に戻す" title="地図を真ん中に戻す" style="font-size:13px">中央</button></div>
   <div id="toasts" aria-live="polite"></div>
   <div id="miniWrap"><canvas id="mini" width="168" height="168" aria-label="ミニマップ"></canvas>
     <div id="layers"><button data-layer="veg">植生</button><button data-layer="plant">植物の状態</button><button data-layer="water">水</button><button data-layer="soil">土</button><button data-layer="dens">数</button><button data-layer="danger">危険</button><button data-layer="insect">虫</button></div><div id="layerName"></div></div>
 </main>
 
 <style>
-#right{grid-row:2/4;grid-column:3;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:14px;z-index:4}
+#right{grid-row:2/4;grid-column:3;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:0 12px 14px;z-index:4}
+#rtabs{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--panel);padding:10px 0 8px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+#rtabs button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;min-height:38px;font-weight:800;font-size:13.5px}
+#rtabs button.on{background:var(--top);border-color:var(--top);color:#fff}
+#dash h4{margin:12px 0 6px;font-size:13.5px;display:flex;align-items:center;gap:6px}#dash h4 small{font-weight:400;font-size:11px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:6px 9px;background:var(--panel2);display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.tile span{font-size:11px;color:var(--muted)}.tile b{font-size:19px;font-variant-numeric:tabular-nums}.tile small{font-size:10.5px;color:var(--muted)}
+.tile.ok{border-left:4px solid #5bbf5a}.tile.mid{border-left:4px solid #f4b41a}.tile.bad{border-left:4px solid #e0523a}
+.badge[hidden]{display:none}.badge{display:inline-block;background:#e0523a;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:800}
+.alerts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.alerts li{display:flex;gap:8px;align-items:flex-start;border-radius:10px;padding:6px 8px;font-size:12.5px;line-height:1.4;background:color-mix(in srgb,var(--sun) 14%,var(--panel));border-left:4px solid var(--sun)}
+.alerts li.lv3{background:color-mix(in srgb,#e0523a 16%,var(--panel));border-color:#e0523a;font-weight:700}.alerts li.lv2{border-color:#e07a3a}
+.alerts li[data-dsp]{cursor:pointer}.alerts img{width:30px;height:30px;flex:none}.alerts small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+.alerts .ai{width:22px;height:22px;flex:none;border-radius:50%;background:var(--sun);color:#3a2a00;display:grid;place-items:center;font-weight:800}
+.okmsg{font-size:13px;color:var(--good);margin:2px 0}
+.sbars{display:flex;flex-direction:column;gap:2px}
+.sbar{display:grid;grid-template-columns:22px 5.6em 1fr 3.2em 1em;align-items:center;gap:5px;border:0;background:transparent;padding:2px 3px;border-radius:7px;text-align:left;font-size:12px;min-height:28px;color:var(--ink)}
+.sbar:hover{background:var(--panel2)}.sbar img{width:22px;height:22px}.sbar .sn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar .sb{height:11px;background:var(--panel2);border-radius:4px;overflow:hidden}.sbar .sb i{display:block;height:100%;border-radius:4px}
+.sbar b{text-align:right;font-variant-numeric:tabular-nums}.sbar.gone{opacity:.5}.sbar.risk{box-shadow:inset 3px 0 0 #e0523a}
+.sbars.big .sbar{grid-template-columns:28px 8em 1fr 4em 1.2em 6.5em;font-size:13.5px;min-height:34px}.sbars.big .sbar img{width:28px;height:28px}
+.up{color:#2e8b57;font-weight:800}.down{color:#c0392b;font-weight:800}.flat{color:var(--muted)}
+.risktag{color:#e0523a;font-weight:700}
+.obsmini{display:flex;gap:8px;align-items:center;width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:6px 8px;text-align:left;color:var(--ink);font-size:12px}
+.obsmini img{width:40px;height:40px;flex:none}.obsmini>div{flex:1;min-width:0}.obsmini small{color:var(--muted)}.obsmini .st{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obsmini .go{font-weight:800;color:var(--sky);white-space:nowrap}.obsmini.empty{color:var(--muted)}.obsmini.empty span{font-size:18px}
+.mms{display:flex;gap:6px;margin-top:2px}.mm{flex:1;display:flex;flex-direction:column;font-size:10px}.mm i{font-style:normal;color:var(--muted)}.mm b{height:5px;border-radius:3px;background:var(--line);overflow:hidden}.mm u{display:block;height:100%;text-decoration:none}
 #info h3{margin:0 0 8px;font-size:16px}
 .who{display:flex;gap:10px;align-items:center}.who img{width:84px;height:84px;background:var(--panel2);border-radius:14px}
 .who input{font-size:19px;font-weight:800;border:0;border-bottom:2px dashed var(--line);background:transparent;width:100%;padding:2px 0}
@@ -139,7 +181,7 @@ body.crisis #stage{box-shadow:inset 0 0 0 4px #e0523a}
 .prow{display:grid;grid-template-columns:6.2em 1fr 2.6em;gap:6px;align-items:center;font-size:12.5px;margin:3px 0}.prow b{text-align:right;font-variant-numeric:tabular-nums}
 .pbar{height:14px;display:flex;justify-content:center;background:var(--panel2);border-radius:4px;overflow:hidden}.pbar i{display:block;height:100%;border-radius:4px}
 </style>
-<aside id="right" aria-label="観察パネル"><div id="info"></div></aside>
+<aside id="right" aria-label="ダッシュボードと観察"><div id="rtabs" role="tablist"><button role="tab" data-rtab="dash" class="on" aria-selected="true">📊 ダッシュボード</button><button role="tab" data-rtab="obs" aria-selected="false">🔍 観察</button></div><div id="dash"></div><div id="info" hidden></div></aside>
 
 <style>
 #bottom{grid-row:3;grid-column:2;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);min-height:0}
@@ -151,28 +193,31 @@ body.crisis #stage{box-shadow:inset 0 0 0 4px #e0523a}
 #graph{flex:1;width:100%;min-height:0}
 #log{list-style:none;margin:4px 0 0;padding:0;overflow-y:auto;font-size:12.5px;flex:1}
 #log li{padding:3px 2px;border-bottom:1px solid var(--line)}#log li[data-aid]{cursor:pointer}
-#log li.extinct{color:var(--bad);font-weight:700}#log li.milestone{color:var(--good);font-weight:700}#log li.event,#log li.forecast{color:var(--warn)}#log li.fav{color:#b07a00}
+#log li.extinct{color:var(--bad);font-weight:700}#log li.warn{color:#c25a00;font-weight:700}#log li.milestone{color:var(--good);font-weight:700}#log li.event,#log li.forecast{color:var(--warn)}#log li.fav{color:#b07a00}
 #mobnav{display:none}
 @media (max-width:900px){
-  .brand{width:auto}.brand .bt{display:inline}.clock{width:auto}.menu{flex-wrap:nowrap;overflow-x:auto}
+  .brand{width:auto}.brand .bt{display:inline}.clock{width:auto}.menu{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.menu::-webkit-scrollbar{display:none}
   #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
-  #top{gap:8px;padding:6px 10px}.brand{font-size:16px}.menu{margin-left:0;width:100%}.menu button{height:32px;padding:0 9px;font-size:13px}.stat.health,.stat:nth-of-type(3){display:none}
+  #top{gap:6px 8px;padding:5px 8px}.brand{font-size:16px}.brand .bt{display:none!important}.brand i{width:22px;height:22px}
+  .speed button{min-width:34px;height:34px;font-size:13px}#bPlay{min-width:42px}#dDate{font-size:15px;min-width:0}.stat b{font-size:16px}.menu{margin-left:0;width:100%}.menu button{height:32px;padding:0 9px;font-size:13px}.stat.health,.stat:nth-of-type(3){display:none}
   #stage{grid-column:1}
-  #left,#right{position:fixed;top:0;bottom:56px;width:min(340px,88vw);transform:translateX(-105%);transition:transform .25s;box-shadow:0 0 30px rgba(0,0,0,.3);z-index:30}
+  #left,#right{position:fixed;top:var(--toph,0);bottom:56px;width:min(340px,88vw);transform:translateX(-105%);transition:transform .25s;box-shadow:0 0 30px rgba(0,0,0,.3);z-index:30}
   #left{left:0}#right{right:0;left:auto;transform:translateX(105%)}
   body.show-left #left,body.show-right #right{transform:none}
   #bottom{grid-row:3;grid-column:1;display:none;height:190px;grid-template-columns:1fr}.lpane{display:none}
   body.show-bottom #bottom{display:grid}
-  #mobnav{display:grid;grid-row:4;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;background:var(--top)}
-  #mobnav button{border:0;border-radius:10px;min-height:44px;background:rgba(255,255,255,.14);color:#fff;font-weight:800}
-  #mini{width:110px;height:110px}#layers{max-width:110px}#toasts{width:calc(100% - 140px);left:10px;transform:none}
+  #mobnav{display:grid;grid-row:4;grid-template-columns:repeat(4,1fr);gap:5px;padding:5px 6px calc(5px + env(safe-area-inset-bottom));background:var(--top)}
+  #mobnav button{border:0;border-radius:10px;min-height:48px;background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}#mobnav button span{font-size:11px}#mobnav button.on{background:var(--sun);color:#3a2a00}
+  .zoom button{width:44px;height:44px}#hint{font-size:12.5px;right:64px}#tut{left:8px!important;right:8px!important;top:auto!important;bottom:8px;transform:none!important;width:auto!important;max-height:45%;overflow-y:auto}
+  #left,#right{bottom:calc(58px + env(safe-area-inset-bottom))}.card{min-height:52px}.sbar{min-height:34px}
+  #mini{width:110px;height:110px}#layers{max-width:110px}#layerName{width:110px;font-size:10.5px}#toasts{width:calc(100% - 140px);left:10px;transform:none}
 }
 </style>
 <section id="bottom" aria-label="グラフと記録">
-  <div class="gpane"><div class="bh">数の移り変わり <button data-graph="animal" class="on">動物</button><button data-graph="insect">虫</button><button data-graph="plant">植物</button></div><canvas id="graph"></canvas></div>
+  <div class="gpane"><div class="bh">数の移り変わり <button data-graph="animal" class="on">動物</button><button data-graph="insect">虫</button><button data-graph="plant">植物</button><button data-graph="now">いまの数</button></div><canvas id="graph"></canvas></div>
   <div class="lpane"><div class="bh">出来事 <button data-logf="all" class="on">すべて</button><button data-logf="main">大事</button><button data-logf="fav">★</button><button data-logf="extinct">絶滅</button></div><ul id="log"></ul></div>
 </section>
-<nav id="mobnav"><button id="mobL">置く</button><button id="mobB">グラフ</button><button id="mobR">観察</button></nav>
+<nav id="mobnav" aria-label="パネルの切り替え"><button id="mobL" aria-label="置く（パレット）">🌱<span>置く</span></button><button id="mobD" aria-label="ダッシュボード">📊<span>ダッシュ</span></button><button id="mobR" aria-label="観察">🔍<span>観察</span></button><button id="mobB" aria-label="グラフと出来事">📈<span>グラフ</span></button></nav>
 </div>
 
 <style>
@@ -187,7 +232,23 @@ body.crisis #stage{box-shadow:inset 0 0 0 4px #e0523a}
 :root[data-theme=dark] .start h1{color:#8fd0a0}
 .start .lead,.start .form,.start .row{margin-left:24px;margin-right:24px}
 .start-art canvas{width:100%;height:auto;display:block;border-radius:18px 18px 0 0}
-.lead{font-size:16px;color:var(--muted)}
+.lead{font-size:14px;color:var(--muted);margin-top:4px}
+.start{font-size:14px}.start-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 24px 0}.start-head h1{margin:0!important;font-size:32px!important}
+.start-links{display:flex;gap:6px}.start-links .btn{min-height:36px;padding:4px 12px;font-size:13px}
+.start .form{gap:8px 12px}.start .form label{font-size:12px}.start .form select,.start .form input:not([type]),.start .form input[type=number]{font-size:14px;min-height:38px;padding:6px 8px}
+.diffs,.cat,.cat-note{margin:10px 24px 0}.dhead{font-weight:800;font-size:13px;color:var(--muted);margin-bottom:4px}
+.dsel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.dbtn{border:2px solid var(--line);background:var(--panel2);border-radius:12px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;color:var(--ink)}
+.dbtn b{font-size:15px}.dbtn small{font-size:11px;color:var(--muted)}
+.dbtn[aria-checked=true]{border-color:var(--top);background:var(--top);color:#fff}.dbtn[aria-checked=true] small{color:#dfe}
+.dbtn.d-survival[aria-checked=true]{background:#8a2a1a;border-color:#8a2a1a}
+.ddesc{font-size:12.5px;color:var(--muted);margin:6px 0 2px;min-height:2.7em}
+.cat{border:1px solid var(--line);border-radius:12px;background:var(--panel2)}.cat+.cat{margin-top:6px}
+.cat summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:9px 12px;font-weight:800;font-size:14px;min-height:44px}
+.cat summary::-webkit-details-marker{display:none}.cat summary::before{content:'▸';transition:transform .15s;color:var(--muted)}.cat[open] summary::before{transform:rotate(90deg)}
+.cat summary small{margin-left:auto;font-weight:400;font-size:11.5px;color:var(--muted);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.cat .form{margin:0 12px 12px!important}.form label.wide{grid-column:1/-1}.chk.small{font-size:12.5px}
+.cat-note{font-size:12px}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
 .form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
 .form select,.form input:not([type]),.form input[type=number]{font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);min-height:42px}
@@ -228,7 +289,22 @@ dd.warn{color:#c0392b;font-weight:700}
 .medal-badge small{font-size:16px;display:block;margin-top:-26px}.unl{background:var(--panel2);border-radius:10px;padding:8px}
 .score{background:var(--panel2);border-radius:14px;padding:12px 16px;margin:10px 0}.score span{display:block;color:var(--muted);font-size:13px}.score b{font-size:42px;font-weight:800}.score small{display:block;color:var(--muted)}
 .help li{margin:6px 0}
-@media (max-width:600px){.form,.params,.zpage{grid-template-columns:1fr}.facts.cols{grid-template-columns:auto 1fr}.sheet{padding:18px 14px}.start h1{font-size:30px;margin:12px 14px 4px}.start .lead,.start .form,.start .row{margin-left:14px;margin-right:14px}.nowgrid{grid-template-columns:1fr}}
+.how{font-size:14px;line-height:1.6}.how p{margin:6px 0}.hlead{font-size:15px}
+.hsteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}.hsteps div{background:var(--panel2);border-radius:12px;padding:8px 10px;font-weight:800;font-size:13.5px}.hsteps b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--top);color:#fff;margin-right:6px;font-size:13px}.hsteps small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+.hfig{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}.hfig figcaption{font-size:12.5px;color:var(--muted);margin-top:6px}
+.mock{display:grid;grid-template-columns:22% 1fr 26%;grid-template-rows:auto 150px 60px;gap:4px;font-size:11px;color:#fff}
+.mock b{font-size:11.5px;background:rgba(0,0,0,.45);border-radius:6px;padding:1px 6px;align-self:flex-start}
+.m-top{grid-column:1/-1;background:var(--top);border-radius:8px;padding:5px 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.m-menu{margin-left:auto;opacity:.85}
+.m-left{background:#f3efe2;color:#333;border-radius:8px;padding:5px;display:flex;flex-direction:column;gap:3px}.m-card{background:#fff;border:1px solid #ddd;border-radius:6px;padding:2px 4px;display:flex;align-items:center;gap:4px;font-weight:700;flex-wrap:wrap}.m-card small{font-weight:400;color:#777;width:100%;padding-left:26px;margin-top:-4px}
+.m-map{position:relative;background:#5f9a55 center/cover;border-radius:8px;padding:5px;overflow:hidden}.m-ani{position:absolute;left:30%;top:40%}.m-zoom{position:absolute;right:4px;top:4px;background:rgba(0,0,0,.5);border-radius:6px;padding:2px 5px;text-align:center;line-height:1.3}.m-mini{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.55);border-radius:6px;padding:3px 6px;text-align:center}
+.m-right{grid-row:2/4;grid-column:3;background:#f3efe2;color:#333;border-radius:8px;padding:5px;display:flex;flex-direction:column;gap:4px}.m-tiles{display:grid;grid-template-columns:1fr 1fr;gap:3px}.m-tiles i{font-style:normal;background:#fff;border-radius:5px;padding:2px 4px;border-left:3px solid #5bbf5a}.m-alert{background:#fde6d8;border-left:3px solid #e07a3a;border-radius:5px;padding:2px 4px}.m-bars i{display:block;height:7px;margin:3px 0;border-radius:3px;background:#7cbf5a}
+.m-bottom{grid-column:1/3;background:#f3efe2;color:#333;border-radius:8px;padding:4px 6px;display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center}.m-bottom svg{width:100%;height:40px}
+.hdl{grid-template-columns:auto 1fr;font-size:13.5px}.hdl dt{font-weight:800;color:var(--top2)}
+.wave{width:100%;height:auto;max-height:150px;color:var(--ink)}
+.hp{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin:3px 0}.hp i{grid-row:1;grid-column:1;height:26px;border-radius:6px;justify-self:center}.hp span:first-of-type{grid-row:1;grid-column:1;text-align:center;font-weight:800;font-size:12px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}.hp-ic{min-width:90px;display:flex}.hp-ic img{margin-right:2px}
+.hcards{max-width:300px;display:flex;flex-direction:column;gap:6px}.tiles.mini{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:6px}
+@media (max-width:600px){.hsteps{grid-template-columns:1fr 1fr}.mock{grid-template-columns:1fr 1fr;grid-template-rows:auto 120px 90px 50px}.m-left{grid-row:3}.m-right{grid-row:3;grid-column:2}.m-map{grid-column:1/-1}.m-bottom{grid-column:1/-1}.tiles.mini{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.start-head{margin:8px 14px 0}.start-head h1{font-size:26px!important}.diffs,.cat,.cat-note{margin-left:14px;margin-right:14px}.dsel{grid-template-columns:repeat(2,minmax(0,1fr))}.cat summary small{display:none}.form,.params,.zpage{grid-template-columns:1fr}.facts.cols{grid-template-columns:auto 1fr}.sheet{padding:18px 14px}.start h1{font-size:30px;margin:12px 14px 4px}.start .lead,.start .form,.start .row{margin-left:14px;margin-right:14px}.nowgrid{grid-template-columns:1fr}}
 </style>
 <div id="modal" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="x" aria-label="閉じる">×</button><div id="modalBody"></div></div></div>
 <script>
@@ -522,12 +598,12 @@ const ANIMALS = [
    desc:'かつて日本の山にすんでいた小型のオオカミ。群れでシカやイノシシを狩った。', trivia:'1905年に奈良県で捕らえられた個体が、確実な最後の記録とされている。', hab:'かつての本州・四国・九州', st:'絶滅（現実の世界）', hint:'50年の節目で復活。シカの増えすぎを止める切り札。'},
   // ===== アフリカ型 =====
   {id:'shimauma', n:'サバンナシマウマ', reg:'sv', cat:'herb', cls:'哺乳類', tier:2, w:250, need:3.2, fast:5, walk:0.08, run:0.36, stam:100, vis:12, act:'day', herd:[5,14], mig:'local',
-   life:22, mature:2.5, breed:['wet'], gest:30, litter:[1,1], cost:80, pref:{open:1, wet:0.4, forest:0.3},
+   life:22, mature:1.6, breed:['wet','dry'], gest:22, litter:[1,1], cost:80, pref:{open:1, wet:0.4, forest:0.3},
    diet:{grass:1, herb:0.5, leaf:0.2}, def:0.3, stripes:true, sz:1.5,
    look:{t:'hoof', kind:'zebra', body:'#f6f3ec', belly:'#f6f3ec', dark:'#22202a'},
    desc:'白と黒のしま模様の野生のウマ。家族の群れがいくつも集まって大きな群れを作る。', trivia:'しま模様は1頭ずつ違い、人の指紋のように見分けられる。', hab:'東アフリカ〜南アフリカのサバンナ', st:'IUCN：準絶滅危惧（NT）', hint:'しま模様のおかげで、狩りの成功率が少し下がる。'},
   {id:'nu', n:'オグロヌー', reg:'sv', cat:'herb', cls:'哺乳類', tier:2, w:200, need:2.8, fast:5, walk:0.08, run:0.36, stam:110, vis:11, act:'day', herd:[8,24], mig:'far',
-   life:18, mature:2, breed:['wet'], gest:25, litter:[1,1], cost:70, pref:{open:1, wet:0.4},
+   life:18, mature:1.3, breed:['wet'], gest:18, litter:[1,1], cost:70, pref:{open:1, wet:0.4},
    diet:{grass:1}, def:0.35, sz:1.4,
    look:{t:'hoof', kind:'gnu', body:'#6a6872', belly:'#7c7a82', dark:'#2a2830', horn:'both'},
    desc:'大きな群れで草を求めて移動するウシの仲間。', trivia:'東アフリカでは100万頭を超えるヌーが、雨を追って毎年大移動する。', hab:'東アフリカ〜南アフリカ', st:'IUCN：低懸念（LC）', hint:'乾季には草と水を求めて大移動する。'},
@@ -580,12 +656,12 @@ const ANIMALS = [
    diet:{meat:1, carrion:0.7, insect:0.5, fruit:0.3}, prey:['usagisv','horohoro','gazelle','iboino','namazu'], babyFor:['gazelle','iboino'], hunt:0.4, def:0.1, sz:0.8,
    look:{t:'quad', body:'#c58a52', belly:'#f1e2cc', ear:'point', tail:'bushy', leg:0.75, snout:true, saddle:'#3a3434'},
    desc:'背中に黒い毛の「鞍」があるイヌの仲間。小さな獲物を狩り、死体もあさる。', trivia:'夫婦で長く連れ添い、前の年に生まれた子が弟や妹の世話を手伝うこともある。', hab:'東アフリカ・南部アフリカ', st:'IUCN：低懸念（LC）', hint:'ウサギとホロホロチョウの数を調整する。'},
-  {id:'lion', n:'ライオン', reg:'sv', cat:'carn', cls:'哺乳類', tier:5, w:160, need:6, fast:8, walk:0.07, run:0.42, stam:85, vis:14, act:'night', herd:[3,7], terr:40,
+  {id:'lion', n:'ライオン', reg:'sv', cat:'carn', cls:'哺乳類', tier:5, w:160, need:3.6, fast:12, walk:0.07, run:0.42, stam:85, vis:14, act:'night', herd:[3,7], terr:40,
    life:14, mature:3, breed:['wet','dry'], gest:10, litter:[2,4], cost:300, pref:{open:1, forest:0.5, wet:0.4},
    oneMale:true, diet:{meat:1, carrion:0.6}, prey:['shimauma','nu','iboino','gazelle','kirin','kaba','zou','hihi','tsuchibuta','hyena','rikaon','cheetah','hyou','jackal','usagisv','horohoro','namazu'], babyFor:['kaba','zou','cheetah','hyou'], pack:true, stalk:true, steal:true, hunt:0.5, def:0.6, sz:1.5, nightVis:true,
    look:{t:'quad', body:'#d6a75e', belly:'#efd9a8', ear:'round', tail:'tuft', leg:0.8, mane:'m', snout:true},
    desc:'ネコ科で唯一、群れ（プライド）で暮らす。メスたちが協力して狩りをする。', trivia:'オスのたてがみは強さのしるしで、遠くからでも目立つ。ほかの肉食動物の獲物を横取りすることも多い。', hab:'アフリカのサハラ砂漠より南（インドにもわずかに）', st:'IUCN：危急（VU）', hint:'シマウマやヌーが十分いないと、群れを養えない。'},
-  {id:'cheetah', n:'チーター', reg:'sv', cat:'carn', cls:'哺乳類', tier:4, w:45, need:2.2, fast:6, walk:0.07, run:0.56, stam:75, vis:16, act:'day', terr:30,
+  {id:'cheetah', n:'チーター', reg:'sv', cat:'carn', cls:'哺乳類', tier:4, w:45, need:1.8, fast:7, walk:0.07, run:0.56, stam:75, vis:16, act:'day', terr:30,
    life:12, mature:2, breed:['wet','dry'], gest:8, litter:[2,4], cost:200, pref:{open:1},
    diet:{meat:1, carrion:0.15}, prey:['gazelle','usagisv','horohoro','nu','iboino','jackal'], babyFor:['nu','iboino','jackal'], stalk:true, hunt:0.75, timid:true, def:0.1, sz:1.15,
    look:{t:'quad', body:'#e3b660', belly:'#f6e8c6', ear:'round', tail:'long', leg:1, spotsDark:true, tear:true},
@@ -649,11 +725,16 @@ const CATS = {
 const TIER_N = {1:'生産者', 2:'一次消費者', 3:'二次消費者', 4:'三次消費者', 5:'頂点捕食者', 0:'分解者'};
 
 const DIFF = {
-  easy:   {n:'かんたん', pts:3000, ev:0.6, breed:1.25, cost:0.5, mult:0.8, unlockAt:5},
-  normal: {n:'ふつう', pts:2000, ev:1, breed:1, cost:1, mult:1, unlockAt:0},
-  hard:   {n:'むずかしい', pts:1200, ev:1.4, breed:0.85, cost:1.5, mult:1.3, unlockAt:0},
-  survival:{n:'サバイバル', pts:600, ev:2, breed:0.8, cost:2, mult:1.6, unlockAt:0, oneInterv:true},
-  sandbox:{n:'サンドボックス', pts:Infinity, ev:1, breed:1, cost:0, mult:0, unlockAt:999},
+  easy:   {n:'やさしい', pts:3000, ev:0.6, breed:1.25, cost:0.5, mult:0.8, unlockAt:5, d:'おなかも喉もへりにくく、生き物が増えやすい。はじめての人向け',
+           preset:{hungerHerb:0.8, hungerCarn:0.75, thirstMul:0.8, swarmMul:2.4, insectMul:2.2, wetGrow:2, diverRule:'easy'}},
+  normal: {n:'ふつう', pts:2000, ev:1, breed:1, cost:1, mult:1, unlockAt:0, d:'ほどよい手ごたえ。生態系のしくみを楽しみたい人に',
+           preset:{hungerHerb:1, hungerCarn:1, thirstMul:1, swarmMul:1.6, insectMul:1.5, wetGrow:1.5, diverRule:'normal'}},
+  hard:   {n:'むずかしい', pts:1200, ev:1.4, breed:0.85, cost:1.5, mult:1.3, unlockAt:0, d:'おなかがへりやすく、災害も多い。バランスを先読みしよう',
+           preset:{hungerHerb:1.25, hungerCarn:1.25, thirstMul:1.25, swarmMul:1.6, insectMul:1.5, wetGrow:1.5, diverRule:'hard'}},
+  survival:{n:'げきむず', pts:600, ev:2, breed:0.8, cost:2, mult:1.6, unlockAt:0, oneInterv:true, d:'食べ物も水もすぐ足りなくなる。介入は1年に1回だけ。腕だめし用',
+           preset:{hungerHerb:1.5, hungerCarn:1.5, thirstMul:1.25, swarmMul:1, insectMul:1, wetGrow:1, diverRule:'extreme'}},
+  sandbox:{n:'サンドボックス', pts:Infinity, ev:1, breed:1, cost:0, mult:0, unlockAt:999, d:'ポイント無限で自由に実験できる（スコアなし）',
+           preset:{hungerHerb:1, hungerCarn:1, thirstMul:1, swarmMul:1.6, insectMul:1.5, wetGrow:1.5, diverRule:'off'}},
 };
 
 const MILESTONES = [
@@ -940,7 +1021,7 @@ const SPX = ANIMALS.map((A, i) => {
   const ins = A.insectOnly ? A.insectOnly.map(id => INI[id]) : INSECTS.map((_, k) => k).filter(k => !['mimizu'].includes(INSECTS[k].id));
   return {i, A, prey, preyArr:[...prey], babyFor, isPred: prey.size > 0, C: A.need * A.fast, ins,
     aquaMode: A.aqua === true ? 'water' : A.aqua === 'edge' ? 'edge' : null,
-    meat: !!(A.diet && A.diet.meat), carrion: !!(A.diet && A.diet.carrion)};
+    meat: !!(A.diet && A.diet.meat), carrion: !!(A.diet && A.diet.carrion), scavBird: !!(A.fly && A.diet && A.diet.carrion >= 1)};
 });
 SPX.forEach(D => { D.preds = SPX.filter(P => P.prey.has(D.i)).map(P => P.i); });
 const SWARM = ANIMALS.map((A, i) => A.swarm ? i : -1).filter(i => i >= 0);
@@ -968,7 +1049,7 @@ function newGame(opts) {
     hunts:{}, kills:{}, milestones:new Set(), achieve:new Set(), achT:{}, observed:{}, interv:{}, intervYear:-1,
     score:{years:0, div:0, chainMax:0, ach:0}, yearDiv:[], health:50, chain:0,
     settings:Object.assign({events:true, evOn:Object.fromEntries(EVENTS.map(e => [e.id, true])), evFreq:1, forecast:true,
-      disease:true, genes:true, breedMul:1, swarmMul:1.6, insectMul:1.5, wetGrow:1.5, diverRule:'normal', hungerHerb:1, hungerCarn:1, thirstMul:1, cap:5000, corpseLen:1, overRule:'standard', autoPause:{crisis:true, extinct:true, forecast:true, milestone:true, fav:false}}, go.settings || {}),
+      disease:true, genes:true, breedMul:1, swarmMul:1.6, insectMul:1.5, wetGrow:1.5, diverRule:'normal', hungerHerb:1, hungerCarn:1, thirstMul:1, cap:5000, corpseLen:1, overRule:'standard', autoPause:{crisis:true, extinct:true, forecast:true, milestone:true, fav:false}}, diff.preset || {}, go.settings || {}),
     hooks:{}, unlockYear: go.unlockYear || 0, seasonIdx:-1, lastDay:-1, lastYear:0, reserves:[], rainZones:[],
     founders:{}, subspecies:{}, chainYears:0, coexistStart:null,
   };
@@ -995,7 +1076,7 @@ function timeInfo() {
   const tod = g.tod;
   g.light = tod < 20 ? 0.35 + 0.65 * tod / 20 : tod < 150 ? 1 : tod < 175 ? 1 - 0.8 * (tod - 150) / 25 : tod > 228 ? 0.2 + 0.15 * (tod - 228) / 12 : 0.2;
 }
-function isDry() { return GS.S.clim === 'sv' && (GS.sKey === 'dry' && GS.sProg > 0.1 || GS.mods.drought > 0); }
+function isDry() { return GS.mods.drought > 0 || GS.S.clim === 'sv' && GS.sKey === 'dry' && GS.sProg > 0.1; } // 日本型では干ばつのときだけ
 // 季節の値を、境目でなめらかにつなぐ
 function seasonVal(arr) {
   const g = GS, n = arr.length, p = g.sProg; const cur = arr[g.season];
@@ -1055,6 +1136,11 @@ const GENE_JP = {spd:'速さ', size:'体格', str:'強さ', vis:'視力', cold:'
 function gv(a, k) { return (a.genes && a.genes[k]) || 1; }
 function capOf(a) { return SPX[a.sp].C * a.genes.size * gv(a, 'fast') * (isAdult(a) ? 1 : 0.4 + 0.6 * a.age / (ANIMALS[a.sp].mature * GS.Y * TPD)); }
 function hunger(a) { return a.st / capOf(a); }
+// 隠し上限：満腹と水分は、表示の100%より少しだけ多くためておける（体が大きいほど余裕が大きい）
+function reserveK(A) { if (A._rk === undefined) A._rk = 0.08 + 0.17 * Math.max(0, Math.min(1, Math.log10(Math.max(0.01, A.w) * 100) / 5)); return A._rk; }
+function capMax(a) { return capOf(a) * (1 + reserveK(ANIMALS[a.sp])); }
+function watMax(a) { return 1 + reserveK(ANIMALS[a.sp]) * 0.8; }
+function addWat(a, v) { const m = watMax(a); if (a.wat < m) a.wat = Math.min(m, a.wat + v); }
 
 function killAnimal(a, cause, killer = null) {
   if (a.dead) return;
@@ -1467,19 +1553,26 @@ function paintSwarm(sp, cx, cy, r, free) {
 // ---------- 死体 ----------
 function updateCorpses(dt) {
   const g = GS, S = g.S;
-  const tf = S.clim === 'sv' ? 1.3 : g.sKey === 'winter' ? 0.4 : g.sKey === 'summer' ? 1.3 : 1;
+  const tf = S.clim === 'sv' ? 1.3 : g.sKey === 'winter' ? 0.75 : g.sKey === 'summer' ? 1.4 : 1.1;
   let gone = false;
   for (const c of g.corpses) {
     c.age += dt; c.vult = 0;
-    if (c.boneT !== undefined) { if (g.t - c.boneT > TPD * Math.min(12, 3 + Math.sqrt(c.max))) gone = true; continue; }
+    if (c.boneT !== undefined) { if (g.t - c.boneT > boneDays(c)) gone = true; continue; }
     { const sk = g.sKey; const heat = sk === 'summer' ? 1.6 : sk === 'winter' ? 0.25 : sk === 'wet' ? 1.7 : sk === 'dry' ? 1.3 : 1; c.rot = (c.rot || 0) + dt / TPD * heat * (S.snow[tileOf(c.x, c.y)] > 0.3 ? 0.3 : 1); }
     const cell = cellOf(tileOf(c.x, c.y));
     // 大きな死体ほどゆっくりくさる（しばらく肉として残る）
-    const d = c.max * (0.12 / TPD) * dt * (1 + S.ins[INI.hae][cell] * 2) * tf / g.settings.corpseLen / (1 + Math.pow(c.max, 0.3) * 0.35);
+    const d = S.clim === 'sv' // サバンナは元の速さ（ライオンなどが獲物を何日も食べられるように）。日本型は早めに土に還る
+      ? c.max * (0.12 / TPD) * dt * (1 + S.ins[INI.hae][cell] * 2) * tf / g.settings.corpseLen / (1 + Math.pow(c.max, 0.3) * 0.35)
+      : c.max * (0.3 / TPD) * dt * (1 + S.ins[INI.hae][cell] * 2) * tf * (rotStage(c) === 2 ? 1.5 : 1) / g.settings.corpseLen / (1 + Math.pow(c.max, 0.3) * 0.3);
     c.meat -= d; const i = tileOf(c.x, c.y); S.det[i] += d * 0.5;
     if (c.meat <= c.max * 0.02) { c.meat = 0; c.boneT = g.t; c.bones = c.max * 0.3; S.soil[i] = Math.min(1.5, S.soil[i] + 0.05); if (c.max < 0.5) gone = true; }
   }
-  if (gone) g.corpses = g.corpses.filter(c => !(c.boneT !== undefined && (c.max < 0.5 || g.t - c.boneT > TPD * Math.min(12, 3 + Math.sqrt(c.max)))));
+  if (gone) g.corpses = g.corpses.filter(c => !(c.boneT !== undefined && (c.max < 0.5 || g.t - c.boneT > boneDays(c))));
+}
+// 死体にたどり着けない（水の中・崖の向こうなど）ときは、しばらくしたらあきらめる（そのまま飢え死にしないように）
+function feedStuck(a, c, dt) { const d = Math.hypot(c.x - a.x, c.y - a.y); if (a.feedD === undefined || d < a.feedD - 0.5 || !a.feedW) { a.feedD = d; a.feedW = dt; return false; } /* 近づけているうちはあきらめない */ a.feedW += dt; if (a.feedW < TPD * 0.25) return false; a.feedD = undefined; a.feedW = 0; a.badC = c.id; a.badT = GS.t + TPD; a.corpse = null; a.state = 'idle'; a.nextThink = GS.t; return true; }
+// 骨が残る長さ（大きな動物ほど長い。最大6日）
+function boneDays(c) { return TPD * (GS.S.clim === 'sv' ? Math.min(12, 3 + Math.sqrt(c.max)) : Math.min(6, 2 + Math.sqrt(c.max) * 0.5)) * (GS.settings.corpseLen || 1);
 }
 
 // ---------- 動物の毎ステップ ----------
@@ -1537,17 +1630,20 @@ function updateAnimal(a, dt) {
     case 'stalk': {
       const b = a.tgt; if (!b || b.dead || b.hid > 0) { a.state = 'idle'; a.tgt = null; break; }
       a.tx = b.x; a.ty = b.y; const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
-      const pounce = A.ambush ? 2.5 : A.stalk ? (A.run > 0.6 ? 7.5 : 4.5) : 4; if (d2 < pounce * pounce || b.state === 'flee') { a.state = 'chase'; }
+      const pounce = A.ambush ? 2.5 : A.stalk ? (A.run > 0.6 ? 7.5 : 4.5) : 4; if (d2 < pounce * pounce || b.state === 'flee') { a.state = 'chase'; break; }
+      // 忍び寄りには限りがある：しばらく近づけなければ、近ければ一気に走り、遠ければあきらめる
+      if (a.stalkT === undefined || a.stalkT > g.t) a.stalkT = g.t;
+      if (g.t - a.stalkT > TPD * (A.ambush ? 0.5 : 0.18)) { a.stalkT = undefined; if (!A.ambush && d2 < (pounce * 3) ** 2) a.state = 'chase'; else { a.state = 'idle'; a.tgt = null; a.cool = THINK * 2; a.nextThink = g.t; } }
       break;
     }
     case 'eat': {
-      const want = Math.min(C - a.st, A.need * a.genes.size * 20 / TPD * dt);
+      const Cx = capMax(a), want = Math.min(Cx - a.st, A.need * a.genes.size * 20 / TPD * dt);
       let got = want > 0 ? consume(D, a, i, want) : 0;
       if (A.w >= 150 && got < want * 0.9) { const r = A.w >= 1000 ? 2 : 1, x0 = a.x | 0, y0 = a.y | 0; // 大きな草食動物はまわりのマスもまとめて食べる
         for (let dy = -r; dy <= r && got < want * 0.9; dy++) for (let dx = -r; dx <= r && got < want * 0.9; dx++) { if (!dx && !dy) continue; const x2 = x0 + dx, y2 = y0 + dy; if (x2 < 0 || y2 < 0 || x2 >= S.W || y2 >= S.H) continue; got += consume(D, a, y2 * S.W + x2, want - got); } }
       a.st += got;
-      if (got > 0 && !isCarn(A)) { const fresh = g.sKey === 'dry' || g.sKey === 'winter' ? 0.35 : g.sKey === 'wet' || g.sKey === 'spring' || g.sKey === 'summer' ? 1 : 0.7; a.wat = Math.min(1, a.wat + got / A.need * 0.4 * fresh); } // 植物の水分
-      if (a.st >= C * 0.95) { a.state = 'idle'; a.nextThink = g.t; emote(a, 'yum', 30); }
+      if (got > 0 && !isCarn(A)) { const fresh = g.sKey === 'dry' || g.sKey === 'winter' ? 0.35 : g.sKey === 'wet' || g.sKey === 'spring' || g.sKey === 'summer' ? 1 : 0.7; addWat(a, got / A.need * 0.4 * fresh); } // 植物の水分
+      if (a.st >= Cx * 0.97) { a.state = 'idle'; a.nextThink = g.t; emote(a, 'yum', 30); }
       else if (got < want * 0.15) { // このマスを食べ尽くしたら、すぐ隣のマスへ
         let bj = -1, bv = A.need * 0.01; const x0 = a.x | 0, y0 = a.y | 0;
         for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { if (!dx && !dy) continue; const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S.W || y >= S.H) continue; const j = y * S.W + x; if (!canEnter(D, x + 0.5, y + 0.5)) continue; const v = foodValue(D, j) / (1 + 0.1 * (dx * dx + dy * dy)); if (v > bv) { bv = v; bj = j; } }
@@ -1557,21 +1653,21 @@ function updateAnimal(a, dt) {
     }
     case 'feed': {
       const c = a.corpse;
-      if (c && c.boneT !== undefined && A.boneEat && (c.bones || 0) > 0.02) { const dx = c.x - a.x, dy = c.y - a.y; if (dx * dx + dy * dy > 1.5) { a.tx = c.x; a.ty = c.y; break; } a.tx = a.x; a.ty = a.y; const got = Math.min(C - a.st, A.need * 10 / TPD * dt, c.bones); c.bones -= got; a.st += got; if (a.st >= C * 0.97 || c.bones <= 0.02) { a.state = 'rest'; a.corpse = null; observe(a.sp, 'bone'); } break; }
+      if (c && c.boneT !== undefined && A.boneEat && (c.bones || 0) > 0.02) { const dx = c.x - a.x, dy = c.y - a.y; if (dx * dx + dy * dy > 1.5) { a.tx = c.x; a.ty = c.y; feedStuck(a, c, dt); break; } a.feedW = 0; a.tx = a.x; a.ty = a.y; const got = Math.max(0, Math.min(capMax(a) - a.st, A.need * 10 / TPD * dt, c.bones)); c.bones -= got; a.st += got; if (a.st >= capMax(a) * 0.97 || c.bones <= 0.02) { a.state = 'rest'; a.corpse = null; observe(a.sp, 'bone'); } break; }
       if (c && !canEatCorpse(a, c)) { a.corpse = null; a.state = 'idle'; a.nextThink = g.t; break; }
       if (!c || c.meat <= c.max * 0.02 || !g.corpses.includes(c)) { a.state = 'idle'; a.corpse = null; a.nextThink = g.t; break; }
-      const dx = c.x - a.x, dy = c.y - a.y; if (dx * dx + dy * dy > 1.5) { a.tx = c.x; a.ty = c.y; break; }
-      a.tx = a.x; a.ty = a.y; if (A.id === 'hagewashi') c.vult++;
+      const dx = c.x - a.x, dy = c.y - a.y; if (dx * dx + dy * dy > 1.5) { a.tx = c.x; a.ty = c.y; feedStuck(a, c, dt); break; }
+      a.feedW = 0; a.tx = a.x; a.ty = a.y; if (D.scavBird) c.vult++;
       if (!c.own || c.own.dead || c.own.corpse !== c) c.own = a;
       else if (c.own !== a && c.own.sp !== a.sp && (a.nf || 0) < g.t) { a.nf = g.t + THINK * 4; const o = c.own, O = ANIMALS[o.sp];
         const pow = x => { const X = ANIMALS[x.sp]; let m = adultW(x); if (X.pack) query(x.x, x.y, 6, false, q => { if (q !== x && q.sp === x.sp && !isBaby(q)) m += adultW(q) * 0.8; }); return m * (0.6 + x.hp * 0.4); };
         const pa = pow(a), po = pow(o);
         if (pa > po * 2.2 && A.pack && O.pack && A.tier === 5 && rnd() < 0.25 && !isBaby(o)) { const cc = killAnimal(o, 'eaten', a); const kk = g.kills[a.sp] || (g.kills[a.sp] = {}); kk[o.sp] = (kk[o.sp] || 0) + 1; addLog(`${dateStr()}：${A.n}の群れが${O.n}をおそいました`, 'event'); }
         if (pa > po * 1.3) { query(c.x, c.y, 3, false, q => { if (q.sp === o.sp && q.corpse === c) { q.corpse = null; flee(q, a); emote(q, '!', 30); } }); c.own = a; observe(a.sp, 'steal'); if (a.fav) addLog(`★ ${aname(a)} が${O.n}から獲物を横取りしました`, 'fav', a); }
-        else if (po > pa * 1.3) { a.corpse = null; flee(a, o); emote(a, '!', 30); break; } }
-      const want = Math.min(C - a.st, A.need * a.genes.size * 20 / TPD * dt); const got = Math.min(want, c.meat); c.meat -= got; a.st += got; noteMeal(a, ANIMALS[c.sp].n + (c.cause === 'eaten' && c.own === a ? '' : '（死体）'), got); a.wat = Math.min(1, a.wat + got / A.need * 0.12); // 肉の水分
+        else if (po > pa * 1.3) { a.badC = c.id; a.badT = g.t + TPD * 0.6; a.corpse = null; flee(a, o); emote(a, '!', 30); break; } }
+      const want = Math.max(0, Math.min(capMax(a) - a.st, A.need * a.genes.size * 20 / TPD * dt)); const got = Math.min(want, c.meat); c.meat -= got; if (D.scavBird && !A.scav) c.meat = Math.max(0, c.meat - got * 3); /* カラスは食べ散らかす（ハゲワシは除く） */ /* 鳥はついばんで散らかす */ a.st += got; noteMeal(a, ANIMALS[c.sp].n + (c.cause === 'eaten' && c.own === a ? '' : '（死体）'), got); addWat(a, got / A.need * 0.12); // 肉の水分
       if (c.dis && !A.scav && g.settings.disease && rnd() < 0.002 * dt && a.imm < g.t) infect(a);
-      if (a.st >= C * 0.97) { a.state = 'rest'; a.corpse = null; emote(a, 'yum', 40); a.nextThink = g.t + THINK * 3; a.cool = TPD * 0.6; }
+      if (a.st >= capMax(a) * 0.97) { a.state = 'rest'; a.corpse = null; emote(a, 'yum', 40); a.nextThink = g.t + THINK * 3; a.cool = TPD * 0.6; }
       break;
     }
     case 'pounce': {
@@ -1582,7 +1678,7 @@ function updateAnimal(a, dt) {
       break;
     }
     case 'drink': {
-      a.wat = Math.min(1, a.wat + dt / 15); if (a.wat >= 1) { a.state = 'idle'; a.nextThink = g.t; } break;
+      { const wm = watMax(a); a.wat = Math.min(wm, a.wat + dt / 15); if (a.wat >= wm) { a.state = 'idle'; a.nextThink = g.t; } } break;
     }
     case 'sleep': case 'rest': case 'soak': break;
   }
@@ -1590,7 +1686,7 @@ function updateAnimal(a, dt) {
   // 移動
   if (MOVING.has(a.state) || (a.state === 'feed' && a.corpse && Math.hypot(a.corpse.x - a.x, a.corpse.y - a.y) > 1.2)) {
     let sp = (a.run ? A.run : A.walk) * a.genes.spd;
-    if (a.state === 'stalk') sp = A.walk * 0.6;
+    if (a.state === 'stalk') sp = A.walk * (a.tgt && Math.hypot(a.tgt.x - a.x, a.tgt.y - a.y) > 9 ? 0.9 : 0.6); // 遠いうちは少し速く寄る
     const tp = TER[S.ter[i]].pass; if (!A.fly && !D.aquaMode) sp *= Math.max(0.3, tp); if (D.aquaMode && TER[S.ter[i]].grp === 'water') sp = (a.run ? A.run : A.walk) * a.genes.spd;
     if (S.snow[i] > 0.4 && !A.fly) sp *= 0.65;
     if (a.dis > 0) sp *= 0.7; if (a.age > a.maxAge * 0.85) sp *= 0.85; if (a.st < C * 0.15) sp *= 0.8;
@@ -1647,11 +1743,12 @@ function think(a) {
     if (a.state === 'dormant') { if (!dry) { a.state = 'idle'; a.hid = 0; } else return; }
   }
   if (a.state === 'chase' || a.state === 'pounce' || a.state === 'feed' && a.corpse) { if (a.state === 'feed') checkSteal(a); return; }
+  if (a.state === 'stalk' && a.tgt && !a.tgt.dead && a.wat > 0.15) return; // 忍び寄り中は集中する（時間切れは stalk 側で判定）
   const hu = hunger(a), C = capOf(a), active = isActive(A.act, g.tod);
   // 群れの仲間：リーダーから離れすぎたら合流する
   if (A.herd && a.lead && !a.lead.dead && !a.lead.away && !isBaby(a) && a.state !== 'drink' && a.state !== 'feed' && a.state !== 'chase' && a.state !== 'flee') {
     const L = a.lead, d = Math.hypot(L.x - a.x, L.y - a.y), R0 = isCarn(A) ? 4 + Math.sqrt(A.herd[1]) * 1.6 : 3 + Math.sqrt(A.herd[1]) * 1.1;
-    if (d > R0 * 1.5 && !(a.state === 'eat' && hunger(a) < 0.3) && !(a.wat < 0.25)) { const ang = (a.id * 2.399) % 6.283, r = 1.5 + (a.id % 5); a.tx = L.x + Math.cos(ang) * r; a.ty = L.y + Math.sin(ang) * r; if (!canEnter(D, a.tx, a.ty)) { a.tx = L.x; a.ty = L.y; } a.state = 'regroup'; a.run = d > R0 * 4; return; } }
+    if (d > R0 * 1.5 && !(a.state === 'eat' && hunger(a) < 0.3) && !(a.wat < 0.25) && !(isCarn(A) && hunger(a) < 0.5 && d < 80)) { /* 空腹の肉食獣は、リーダーから離れても獲物を探しに行く */ const ang = (a.id * 2.399) % 6.283, r = 1.5 + (a.id % 5); a.tx = L.x + Math.cos(ang) * r; a.ty = L.y + Math.sin(ang) * r; if (!canEnter(D, a.tx, a.ty)) { a.tx = L.x; a.ty = L.y; } a.state = 'regroup'; a.run = d > R0 * 4; return; } }
   // 1) 危険
   if (!A.fly || A.w < 3) {
     const th = findThreat(a);
@@ -1675,20 +1772,31 @@ function think(a) {
   if (mom && isBaby(a) && !indepYoung(A)) {
     const nurse = ANIMALS[a.sp].cls === '哺乳類' || ANIMALS[a.sp].cls === '鳥類';
     const momMin = isCarn(ANIMALS[mom.sp]) && ANIMALS[mom.sp].cls === '哺乳類' && ANIMALS[mom.sp].w > 15 ? 0.55 : 0.25;
-    if (nurse && (hu < 0.7 || a.wat < 0.5) && mom.st > capOf(mom) * momMin) { /* 肉食の母親は自分が弱りすぎない範囲で乳をやる */ const tr = Math.min(C * 0.4, mom.st * 0.15); mom.st -= tr; a.st += tr; a.wat = Math.min(1, a.wat + 0.5); mom.wat = Math.max(0, mom.wat - 0.05); }
-    if (!nurse && a.wat < 0.35) { goWater(a, 'gowater'); return; }
+    const milk = nurse && mom.st > capOf(mom) * momMin;
+    if (nurse && (hu < 0.7 || a.wat < 0.5) && milk) { /* 肉食の母親は自分が弱りすぎない範囲で乳をやる */ const tr = Math.min(C * 0.4, mom.st * 0.15); mom.st -= tr; a.st += tr; a.wat = Math.min(1, a.wat + 0.5); mom.wat = Math.max(0, mom.wat - 0.05); }
+    // のどが渇いた子：乳がもらえないときは、自分で水を飲みに行く（母親が寝ていても）
+    if (a.wat < 0.35 && !A.aqua && A.thirst < 90) { if (S.drink[i]) { a.state = 'drink'; return; } if (!milk || a.wat < 0.2) { goWater(a, 'gowater'); return; } }
     // 肉食獣の子はゾウに近づかない（近づくと踏まれたり襲われたりする）
     if (isCarn(A)) { let big = null; query(a.x, a.y, 6, false, o => { if (ANIMALS[o.sp].cubGuard && !isBaby(o)) { big = o; return true; } }); if (big) { flee(a, big); return; } }
     // 自分で食べられる子（魚・カエル・ヘビなど、または草を食べられる子）は、おなかがすいたら自分で探す
     const weaned = a.age > ANIMALS[a.sp].mature * g.Y * TPD * (isCarn(A) ? 0.5 : 0.25); // 授乳期を過ぎた子
     if (hu < 0.45 && (!nurse || (weaned && !isCarn(A))) && mom.state !== 'eat') { if (findFood(a) && a.state !== 'roam') return; }
     if (a.wat < 0.5 && mom.state === 'drink') a.wat = 1;
+    // 肉食獣の子は、お母さんが食べている獲物を一緒に食べる
+    if (hu < 0.75 && isCarn(A) && cubShare(a, mom)) return;
     if (mom.state === 'sleep' || mom.state === 'hib') { a.state = mom.state === 'hib' ? 'hib' : 'sleep'; if (a.state === 'hib') a.hid = 1e9; return; }
     if (a.state === 'sleep' && a.slp > 0.1) return;
     const ang = (a.id % 6) * 1.05; a.tx = mom.x + Math.cos(ang) * 0.9; a.ty = mom.y + Math.sin(ang) * 0.9; a.state = 'follow';
     if (hu < 0.5 && mom.state === 'eat') { a.state = 'eat'; }
     if (a.wat < 0.3 && S.drink[i]) a.state = 'drink';
     return;
+  }
+  // 母親をなくした肉食獣の子：群れの大人についていき、その獲物を分けてもらう
+  if (!mom && isBaby(a) && isCarn(A) && !indepYoung(A) && a.state !== 'flee' && a.state !== 'drink' && a.state !== 'gowater') {
+    if (hu < 0.75 && cubShare(a, null)) return;
+    if (a.wat < 0.35 && !A.aqua && A.thirst < 90) { if (S.drink[i]) { a.state = 'drink'; return; } goWater(a, 'gowater'); return; }
+    let ad = null, bd = 30 * 30; query(a.x, a.y, 30, false, (o, d2) => { if (o.sp === a.sp && !isBaby(o) && !o.dead && d2 < bd) { bd = d2; ad = o; } });
+    if (ad) { if (ad.state === 'sleep' && bd < 9) { a.state = 'sleep'; return; } const ang = (a.id % 6) * 1.05; a.tx = ad.x + Math.cos(ang) * 1.2; a.ty = ad.y + Math.sin(ang) * 1.2; a.state = 'follow'; return; }
   }
   // カバは昼は水の中
   if (A.waterDay && g.tod >= 20 && g.tod < 150 && hu > 0.25) {
@@ -1714,7 +1822,7 @@ function think(a) {
     }
     if (best === needS || wantSleep) { a.state = 'sleep'; a.run = false; a.tx = a.x; a.ty = a.y; if (A.hide === 'burrow' && !A.terr) a.home = [a.x, a.y]; return; }
   }
-  if (a.state === 'eat' && hu < 0.95) return;
+  if (a.state === 'eat' && a.st < capMax(a) * 0.95) return;
   // 4) 繁殖
   if (canBreed(a)) { if (seekMate(a)) return; }
   // 5) 群れ・縄張り・移動
@@ -1745,6 +1853,13 @@ function findThreat(a) {
   return th;
 }
 // 爬虫類・魚・カエルの子は生まれてすぐ親から離れて自分で食べる
+// 肉食獣の子が、母親や群れの大人が食べている獲物を一緒に食べる
+function cubShare(a, mom) {
+  const ok = o => o && o.state === 'feed' && o.corpse && o.corpse.meat > o.corpse.max * 0.02 && GS.corpses.includes(o.corpse) && canEatCorpse(a, o.corpse);
+  let src = ok(mom) ? mom : null;
+  if (!src) query(a.x, a.y, 12, false, o => { if (o.sp === a.sp && !isBaby(o) && ok(o)) { src = o; return true; } });
+  if (!src) return false; a.corpse = src.corpse; a.state = 'feed'; a.feedW = 0; return true;
+}
 function indepYoung(A) { return A.cls === '爬虫類' || A.cls === '魚類' || A.cls === '両生類'; }
 function maxPreyW(b) {
   if (isBaby(b)) return curW(b) * 0.6; // 小さいうちは小さな獲物だけ
@@ -1786,7 +1901,7 @@ function findFood(a) {
     if (!(A.id === 'lion' && a.sex === 0 && hu > 0.4 && hasPrideFemale(a))) {
       const b = findPrey(a);
       if (b && b.swarm) { a.tgtS = b; a.tgt = null; a.state = 'pounce'; a.tx = b.x; a.ty = b.y; return true; }
-      if (b) { a.tgt = b; a.state = (A.stalk || A.ambush) && Math.hypot(b.x - a.x, b.y - a.y) > 3 ? 'stalk' : 'chase'; recruitPack(a, b); return true; }
+      if (b) { a.tgt = b; a.state = (A.stalk || A.ambush) && Math.hypot(b.x - a.x, b.y - a.y) > 3 ? 'stalk' : 'chase'; a.stalkT = g.t; recruitPack(a, b); return true; }
     }
   }
   const mixed = Object.keys(A.diet).some(k => k !== 'meat' && k !== 'carrion');
@@ -1819,10 +1934,10 @@ function findFood(a) {
 function rotStage(c) { const r = c.rot || 0; return r < 1.2 ? 0 : r < 3.5 ? 1 : 2; }
 function canEatCorpse(a, c) { const A = ANIMALS[a.sp], st = rotStage(c); if (st === 0) return true; if (st === 1) return !!A.diet.carrion || hunger(a) < 0.3; return !!A.rotOk || (!!A.diet.carrion && hunger(a) < 0.15); }
 function findCorpse(a) {
-  const g = GS, A = ANIMALS[a.sp]; const vr = A.vis * a.genes.vis * (A.scav ? 1.2 : 0.8);
+  const g = GS, A = ANIMALS[a.sp], D = SPX[a.sp]; const vr = A.vis * a.genes.vis * (A.scav ? 1.2 : 0.8) * (D.scavBird && !A.scav ? 1.5 : 1); // カラスは空から死体を探す
   let best = null, bv = 0;
   for (const c of g.corpses) {
-    if (c.inTree && !(A.climb || A.id === 'hyou')) continue; if (c.sp === a.sp) continue;
+    if (c.inTree && !(A.climb || A.id === 'hyou')) continue; if (c.sp === a.sp) continue; if (a.badC === c.id && g.t < a.badT) continue; // 追い払われた死体にはしばらく近づかない
     const d = Math.hypot(c.x - a.x, c.y - a.y); let r = vr; if (c.vult > 0 && (A.id === 'hyena' || A.id === 'jackal')) r *= 2;
     if (d > r) continue; if (c.boneT !== undefined) { if (A.boneEat && (c.bones || 0) > 0.05) { const v = c.bones / (d + 3) * 0.5; if (v > bv) { bv = v; best = c; } } continue; } if (c.meat <= 0) continue; if (!canEatCorpse(a, c)) continue;
     const v = c.meat / (d + 3) * (rotStage(c) ? 0.6 : 1); if (v > bv) { bv = v; best = c; }
@@ -1833,8 +1948,9 @@ function findCorpse(a) {
 function minPreyW(a) { const A = ANIMALS[a.sp]; return A.diet.meat >= 0.8 && A.w > 20 && hunger(a) > 0.35 ? A.w * 0.08 : 0; }
 function findPrey(a) {
   const g = GS, D = SPX[a.sp], A = D.A; const night = g.light < 0.5;
-  const vr = A.vis * a.genes.vis * (night && !A.nightVis ? 0.55 : 1) * (A.ambush ? 0.8 : 1) * (hunger(a) < 0.6 ? 1.6 : 1);
-  const lim = maxPreyW(a); let best = null, bv = 0; const S = g.S; const minW = minPreyW(a);
+  const few = g.lastN && isCarn(A) && (g.lastN[a.sp] || 0) <= 3; // 仲間が少ない肉食獣は、獲物を独り占めできる（見つけやすい）
+  const vr = A.vis * a.genes.vis * (night && !A.nightVis ? 0.55 : 1) * (A.ambush ? 0.8 : 1) * (hunger(a) < 0.6 ? 1.6 : 1) * (few ? 1.4 : 1);
+  const lim = maxPreyW(a); let best = null, bv = 0; const S = g.S; const minW = minPreyW(a); const hide = new Map(); // 少ない獲物を見つけられるかは、種ごとに1回だけ判定する
   query(a.x, a.y, vr, false, (b, d2) => {
     if (!D.prey.has(b.sp) || b.away || (b.hid > 0 && !(A.climb && ANIMALS[b.sp].hide === 'tree'))) return;
     const Bb = ANIMALS[b.sp]; const baby = isBaby(b);
@@ -1852,6 +1968,8 @@ function findPrey(a) {
     if (b.state === 'sleep') v *= 1.5; // 無防備に寝ている
     if (baby) v *= 1.5; if (b.dis > 0 || b.hp < 0.5) v *= 1.4; if (b.age > b.maxAge * 0.85) v *= 1.3; if (b.stam < 0.3) v *= 1.3;
     if (w < A.need * 0.15 && !(A.w < 2)) v *= 0.4; // 小さすぎる獲物は後回し
+    if (A.w > 20 && w < A.w * 0.06 && !baby) v *= 0.12; // 大きな肉食獣にとって小鳥やウサギは腹の足しにならない
+    if (g.lastN && !isCarn(Bb) && !Bb.swarm && !(few && (g.lastN[b.sp] || 0) > 4)) { const pn = g.lastN[b.sp] || 0, thr = 6 + 1.5 * (g.lastN[a.sp] || 1); if (pn < thr) { const k = Math.max(0, pn - 4) / (thr - 4); let ok = hide.get(b.sp); if (ok === undefined) { ok = rnd() < 0.04 + 0.96 * k * k; hide.set(b.sp, ok); } if (!ok) return; v *= 0.3 + 0.7 * k; } } // 肉食の数にくらべて少ない獲物は用心深く見つけにくい（4頭以下はほぼ狙われない）
     if (!A.fly && !A.ambush) { const rel = A.run / Bb.run; v *= rel > 1.08 ? 1.5 : rel < 0.95 ? (A.pack ? 0.8 : 0.45) : 1; } // 追いつける獲物を選ぶ
     if (v > bv) { bv = v; best = b; }
   });
@@ -1877,10 +1995,10 @@ function swarmAttack(a) {
   const B = ANIMALS[T.sp], arr = S.swm[T.sp], d = arr[T.c]; const hs = g.hunts[a.sp] || (g.hunts[a.sp] = {n:0, ok:0}); hs.n++;
   const p = Math.min(0.92, (A.hunt || 0.3) * Math.min(1.2, 0.5 + d) * (A.dive || A.wade ? 1.35 : 1) * (g.light < 0.5 && !A.nightVis ? 0.7 : 1) * (inReserve(a.x, a.y) ? 0.5 : 1));
   if (d > 0.004 && rnd() < p) {
-    const one = 0.96 * Math.pow(B.w, 0.85); const want = Math.max(1, Math.round((capOf(a) - a.st) * 0.5 / one));
+    const one = 0.96 * Math.pow(B.w, 0.85); const want = Math.max(1, Math.round((capMax(a) - a.st) * 0.5 / one));
     const nk = Math.max(1, Math.min(want, Math.round(d * B.swarm.per * 0.45 + rnd() * 1.5)));
     hs.ok++; arr[T.c] = Math.max(0, d - nk / B.swarm.per); g.swc[T.sp] = Math.max(0, g.swc[T.sp] - nk);
-    const meat = one * nk; a.st = Math.min(capOf(a), a.st + meat); a.kills++; noteMeal(a, B.n, meat);
+    const meat = one * nk; a.st = Math.min(capMax(a), Math.max(a.st, a.st + meat)); a.kills++; noteMeal(a, B.n, meat);
     const kk = g.kills[a.sp] || (g.kills[a.sp] = {}); kk[T.sp] = (kk[T.sp] || 0) + nk; g.deaths[T.sp].eaten = (g.deaths[T.sp].eaten || 0) + nk;
     observe(T.sp, 'eaten'); observe(a.sp, 'hunt'); if (!g.achieve.has('firsthunt')) unlockAch('firsthunt');
     if (hunger(a) > 0.9) { emote(a, 'yum', 30); a.cool = TPD * 0.3; }
@@ -1908,7 +2026,7 @@ function checkSteal(a) {
   let threat = null, mine = 0, theirs = 0;
   query(c.x, c.y, 4, true, b => { if (b === a || b.sp === a.sp) { if (b.sp === a.sp) mine++; return; } const B = ANIMALS[b.sp];
     if (B.steal || (B.w > A.w * 2 && SPX[b.sp].meat)) { if (A.timid || B.w > A.w * 1.5 || A.id === 'hyena' && B.id === 'lion') { theirs++; threat = b; } } });
-  if (threat && (A.timid || A.id !== 'hyena' || mine < theirs * 3)) { a.corpse = null; flee(a, threat); }
+  if (threat && (A.timid || A.id !== 'hyena' || mine < theirs * 3)) { a.badC = c.id; a.badT = GS.t + TPD * 0.6; a.corpse = null; flee(a, threat); }
 }
 
 function packSize(a) { const A = ANIMALS[a.sp]; if (!A.pack && !A.herd) return 1; let n = 1; const L = a.lead || a; query(a.x, a.y, 7, false, o => { if (o !== a && o.sp === a.sp && !isBaby(o) && (o.lead || o) === L) n++; }); return n; }
@@ -1966,6 +2084,8 @@ function canBreed(a) {
   if (a.sex !== 1 || a.preg > 0 || !isAdult(a) || a.dis > 0) return false;
   if (hunger(a) < (isCarn(A) && A.w > 15 ? 0.8 : SPX[a.sp].meat ? 0.55 : 0.65)) return false; // 大型の肉食獣は、獲物が十分なときだけ子を産む
   if (!A.breed.includes(g.sKey)) return false;
+  // 肉食獣は、獲物が自分たちの数に見合うだけいるときだけ子を産む（食べ物が乏しい年は子育てしない）
+  if (SPX[a.sp].meat && A.diet.meat >= 0.8 && A.w > 5 && g.lastN) { const lo = A.w * 0.06; let bio = 0; for (const s of SPX[a.sp].prey) { const P = ANIMALS[s]; if (!isCarn(P) && !P.swarm && P.w >= lo) bio += (g.lastN[s] || 0) * P.w; } if (bio < A.need * g.Y * 8 * ((g.lastN[a.sp] || 0) + 1)) return false; }
   if (g.t - a.lastBirth < A.gest * TPD * 0.5 + TPD * 3) return false;
   if (a.age > a.maxAge * 0.9) return false;
   // 混み合っているとき（縄張り不足）は繁殖しない
@@ -2257,6 +2377,28 @@ function sampleStats() {
   }
   g.lastOf = {}; for (const a of g.animals) if (!a.dead) g.lastOf[a.sp] = a;
   computeHealth(n);
+  warnDecline(n);
+  // 直近10日の死因（種ごと。群れで数える小さな生き物は除く）：ダッシュボード用
+  { const prev = g.dPrev || [], now = [], diff = {}; g.deaths.forEach((d, s) => { now[s] = Object.assign({}, d); if (ANIMALS[s].swarm) return; const p = prev[s] || d;
+      for (const k in d) { const v = d[k] - (p[k] || 0); if (v > 0) (diff[s] || (diff[s] = {}))[k] = v; } });
+    g.dPrev = now; (g.dRecent = g.dRecent || []).push(diff); if (g.dRecent.length > 10) g.dRecent.shift(); }
+}
+// 絶滅の前ぶれ：数が急に減った種・残りわずかの種・片方の性だけになった種を知らせる
+function warnDecline(n) {
+  const g = GS; if (!g.started) return; const H = g.hist.pop, L = g.hist.days.length, back = Math.max(4, Math.round(g.Y / 2));
+  g.risk = g.risk || {}; g.warnT = g.warnT || {};
+  const sex = {}; for (const a of g.animals) if (!a.dead) { const q = sex[a.sp] || (sex[a.sp] = [0, 0]); q[a.sex]++; }
+  for (let s = 0; s < n.length; s++) {
+    const v = n[s], A = ANIMALS[s]; if (!v || A.invasive) { delete g.risk[s]; continue; }
+    let mx = 0; for (let k = Math.max(0, L - back); k < L; k++) mx = Math.max(mx, H[s][k] || 0);
+    const u = A.swarm ? '匹' : '頭'; let why = null, lv = 1;
+    if (!A.swarm && sex[s] && v <= 10 && (!sex[s][0] || !sex[s][1])) { why = `${sex[s][0] ? 'メス' : 'オス'}がいません（残り${v}${u}）`; lv = 2; }
+    else if (!A.swarm && v <= 3 && mx >= 4) { why = `残り${v}${u}です`; lv = 2; }
+    else if (mx >= 6 && v <= mx * (A.swarm ? 0.3 : 0.45) && v <= (A.swarm ? 150 : 30)) why = `この${back}日で${mx}→${v}${u}に減っています`;
+    if (!why) { delete g.risk[s]; continue; }
+    const first = !g.risk[s]; g.risk[s] = {why, lv, t:g.t};
+    if (first && (!g.warnT[s] || g.t - g.warnT[s] > g.Y * TPD / 2)) { g.warnT[s] = g.t; addLog(`${dateStr()}：⚠ ${A.n}が絶滅しそうです（${why}）`, 'warn'); if (g.hooks.warn) g.hooks.warn(s, why); }
+  }
 }
 function extinctReason(s) {
   const d = GS.deaths[s]; let top = null, tv = 0; for (const k in d) if (d[k] > tv) { tv = d[k]; top = k; }
@@ -2337,6 +2479,7 @@ const DIVER_RULES = {
   easy:{n:'ゆるい', steps:[[10, 2], [20, 3], [30, 4], [50, 5]], grace:3},
   normal:{n:'ふつう', steps:[[5, 2], [10, 3], [20, 4], [30, 5], [50, 6]], grace:2},
   hard:{n:'きびしい', steps:[[3, 3], [10, 4], [20, 5], [30, 6], [50, 8]], grace:1},
+  extreme:{n:'げきむず', steps:[[2, 3], [5, 4], [10, 5], [20, 6], [30, 7], [50, 9]], grace:1},
 };
 function finalScore() {
   const g = GS; const base = g.score.years * 100 + g.score.div + g.score.chainMax * 500 + g.score.ach;
@@ -2441,10 +2584,12 @@ function paintPlant(kind, id, cx, cy, r) {
   }
   return {ok:true, n:cnt};
 }
+// 地形エディタ：t が 'seasonal' なら「乾季に干上がる水場」（浅瀬＋季節の印）
 function paintTerrain(t, cx, cy, r) {
+  const seas = t === 'seasonal'; if (seas) t = TI.shallow;
   const S = GS.S; for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) {
     if (x < 0 || y < 0 || x >= S.W || y >= S.H || (x - cx) ** 2 + (y - cy) ** 2 > r * r) continue; const i = y * S.W + x;
-    S.ter[i] = t; if (TER[t].grp === 'water') { S.tSp[i] = 0; S.leaf[i] = 0; S.fruit[i] = 0; if (S.gSp[i] && PLANTS[S.gSp[i] - 1].kind !== 'aquatic') { S.gSp[i] = 0; S.gBio[i] = 0; } }
+    S.ter[i] = t; S.seasonal[i] = seas ? 1 : 0; if (TER[t].grp === 'water') { S.tSp[i] = 0; S.leaf[i] = 0; S.fruit[i] = 0; if (S.gSp[i] && PLANTS[S.gSp[i] - 1].kind !== 'aquatic') { S.gSp[i] = 0; S.gBio[i] = 0; } }
     S.moist[i] = Math.max(S.moist[i], TER[t].grp === 'water' || TER[t].grp === 'wet' ? 0.8 : S.moist[i]);
   }
   GS.waterDirty = true; computeWater(S, isDry());
@@ -2452,18 +2597,36 @@ function paintTerrain(t, cx, cy, r) {
 const INTERV = {
   rain:{n:'恵みの雨', d:'指定した地域に3日間雨を降らせる', cost:150, r:25},
   plant:{n:'植林', d:'指定範囲に若木を植える（1本10）', cost:10, r:4},
-  pond:{n:'水場づくり', d:'1マスを池にする', cost:100, r:1, unlock:1},
+  pond:{n:'水場づくり', d:'大きさを選んで池をつくる（乾季にも干上がらない）', cost:100, r:1, unlock:1, sized:true},
+  land:{n:'陸地づくり', d:'池や川・湿地を埋めて陸地（草地）にする', cost:80, r:1, unlock:1, sized:true},
   cure:{n:'治療', d:'指定範囲の病気を止める', cost:200, r:12},
   reserve:{n:'保護区', d:'指定範囲で1年間、狩りの成功率を下げる', cost:250, r:15, unlock:5},
   remove:{n:'外来種の駆除', d:'外来種を1体取り除く', cost:50, r:2},
   bless:{n:'加護', d:'クリックした1頭に加護を与え、遺伝の力（速さ・強さ・病気への強さなど）を高める。子にも受けつがれる', cost:400, r:2},
 };
-function intervCost(id) { const k = Math.max(0, GS.interv[id] || 0); return GS.sandbox ? 0 : Math.round(INTERV[id].cost * GS.diff.cost * Math.pow(1.25, k)); }
-function doInterv(id, x, y) {
+// 水場づくり・陸地づくりの大きさ（半径）と、マス数に応じた値段の倍率
+const ISIZE = [{k:0, n:'小', r:0.5}, {k:1, n:'中', r:1.5}, {k:2, n:'大', r:2.5}, {k:3, n:'特大', r:4}];
+function sizeTiles(r) { const R2 = r * r; let n = 0; for (let y = -Math.ceil(r); y <= Math.ceil(r); y++) for (let x = -Math.ceil(r); x <= Math.ceil(r); x++) if (x * x + y * y <= R2 || (!x && !y)) n++; return n; }
+function intervCost(id, sz) { const k = Math.max(0, GS.interv[id] || 0); const I = INTERV[id]; const m = I.sized ? 1 + (sizeTiles(ISIZE[sz || 0].r) - 1) * 0.2 : 1; return GS.sandbox ? 0 : Math.round(I.cost * GS.diff.cost * Math.pow(1.25, k) * m); }
+// 円の中のマス
+function tilesIn(x, y, r) { const S = GS.S, out = []; const cx = Math.floor(x), cy = Math.floor(y); const R = Math.ceil(r);
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { if (dx * dx + dy * dy > r * r && (dx || dy)) continue; const tx = cx + dx, ty = cy + dy; if (tx < 0 || ty < 0 || tx >= S.W || ty >= S.H) continue; out.push(ty * S.W + tx); } return out; }
+function doInterv(id, x, y, sz = 0) {
   const g = GS, S = g.S, I = INTERV[id];
   if (I.unlock && g.unlockYear < I.unlock && !g.sandbox && g.diff.unlockAt < I.unlock) return {ok:false, msg:`${I.unlock}年経過で使えます`};
-  if (g.diff.oneInterv && g.intervYear === g.year) return {ok:false, msg:'サバイバルでは介入は年1回まで'};
-  const c = intervCost(id);
+  if (g.diff.oneInterv && g.intervYear === g.year) return {ok:false, msg:'げきむずでは介入は年1回まで'};
+  const c = intervCost(id, sz);
+  if (id === 'land') { const L = tilesIn(x, y, ISIZE[sz].r).filter(i => S.ter[i] !== TI.ocean && (TER[S.ter[i]].grp === 'water' || S.ter[i] === TI.wet)); /* 海は埋めない */ if (!L.length) return {ok:false, msg:'ここには埋め立てる水場がありません'}; if (!spend(c)) return {ok:false, msg:'ポイントが足りません'};
+    const to = S.clim === 'sv' ? TI.savanna : TI.grass; const P = PLI[S.clim === 'sv' ? 'themeda' : 'enoko'];
+    for (const i of L) { S.ter[i] = to; S.seasonal[i] = 0; S.flood[i] = 0; S.gSp[i] = P; S.gBio[i] = PLANTS[P - 1].max * 0.15; S.gSeed[i] = 0.05; S.moist[i] = Math.max(S.moist[i], 0.55); S.soil[i] = Math.max(S.soil[i], 0.6); }
+    computeWater(S, isDry()); /* 移す先の判定（岸辺かどうか）を新しい地形で行う */
+    // 埋め立てた場所にいた水の生き物は、近くの水へ移る
+    const set = new Set(L); for (const a of g.animals) { if (a.dead || !SPX[a.sp].aquaMode || !set.has(tileOf(a.x, a.y))) continue; const D = SPX[a.sp]; let ok = false; for (let r = 1; r <= 12 && !ok; r++) for (let k = 0; k < 16; k++) { const an = k / 16 * 6.283, nx = a.x + Math.cos(an) * r, ny = a.y + Math.sin(an) * r; if (canEnter(D, nx, ny)) { a.x = a.tx = nx; a.y = a.ty = ny; ok = true; break; } } if (!ok) killAnimal(a, 'removed'); }
+    computeWater(S, isDry()); g.waterDirty = true; g.interv[id] = (g.interv[id] || 0) + 1; g.intervYear = g.year; addLog(`${dateStr()}：介入「${INTERV[id].n}」を行いました（${L.length}マス・-${c}）`, 'interv'); return {ok:true, price:c, terrain:true}; }
+  if (id === 'pond') { const L = tilesIn(x, y, ISIZE[sz].r).filter(i => TER[S.ter[i]].grp !== 'water' || S.seasonal[i]); if (!L.length) return {ok:false, msg:'ここはもう水場です'}; if (!spend(c)) return {ok:false, msg:'ポイントが足りません'};
+    for (const i of L) { if (S.ter[i] === TI.ocean) continue; S.ter[i] = TI.shallow; S.seasonal[i] = 0; S.tSp[i] = 0; S.tSize[i] = 0; S.leaf[i] = 0; S.fruit[i] = 0; S.gSp[i] = PLI.mo; S.gBio[i] = 0.2; S.moist[i] = 1; }
+    for (const a of g.animals) if (!a.dead && !ANIMALS[a.sp].fly && !SPX[a.sp].aquaMode && L.includes(tileOf(a.x, a.y))) { const p = nearestLand(a, SPX[a.sp]); if (p) { a.x = a.tx = p[0]; a.y = a.ty = p[1]; } }
+    computeWater(S, isDry()); g.interv[id] = (g.interv[id] || 0) + 1; g.intervYear = g.year; addLog(`${dateStr()}：介入「${INTERV[id].n}」を行いました（${L.length}マス・-${c}）`, 'interv'); return {ok:true, price:c, terrain:true}; }
   if (id === 'bless') { let tgt = null, bd = 9; query(x, y, 2.5, false, b => { const d = (b.x - x) ** 2 + (b.y - y) ** 2; if (d < bd && !b.blessed) { bd = d; tgt = b; } }); if (!tgt && typeof R !== "undefined" && R.sel && !R.sel.dead && !R.sel.blessed) tgt = R.sel;
     if (!tgt) return {ok:false, msg:'加護を与える動物をクリックしてください（すでに加護を受けた個体には使えません）'}; if (!spend(c)) return {ok:false, msg:'ポイントが足りません'};
     for (const k of GENE_KEYS) tgt.genes[k] = Math.min(1.5, (tgt.genes[k] || 1) * 1.15 + 0.03); tgt.blessed = true; tgt.hp = 1; tgt.dis = 0; tgt.inj = 0; tgt.pois = 0;
@@ -2473,7 +2636,6 @@ function doInterv(id, x, y) {
     if (!spend(c)) return {ok:false, msg:'ポイントが足りません'};
     if (id === 'rain') { g.rainZones.push({x, y, r:I.r, until:g.t + TPD * 3}); g.rainZoneAt = i => { const px = i % S.W, py = (i / S.W) | 0; for (const z of g.rainZones) if (g.t < z.until && (px - z.x) ** 2 + (py - z.y) ** 2 < z.r * z.r) return true; return false; }; }
     if (id === 'plant') { const sp = S.clim === 'jp' ? 'konara' : 'acacia'; for (let k = 0; k < 8; k++) { const j = tileOf(x + (rnd() - 0.5) * 8, y + (rnd() - 0.5) * 8); if (!S.tSp[j] && TER[S.ter[j]].grp !== 'water') { S.tSp[j] = TRI[sp]; S.tSize[j] = 0.15; } } }
-    if (id === 'pond') { const i = tileOf(x, y); S.ter[i] = TI.shallow; S.seasonal[i] = 0; S.tSp[i] = 0; S.gSp[i] = PLI.mo; S.gBio[i] = 0.2; computeWater(S, isDry()); }
     if (id === 'cure') query(x, y, I.r, false, b => { b.dis = 0; b.imm = g.t + g.Y * TPD; });
     if (id === 'reserve') g.reserves.push({x, y, r:I.r, until:g.t + g.Y * TPD});
   }
@@ -2949,13 +3111,17 @@ function initRender(cv, mini) {
 function resizeView() {
   const r = R.cv.getBoundingClientRect(); R.dpr = Math.min(2, window.devicePixelRatio || 1);
   R.cv.width = Math.max(1, r.width * R.dpr | 0); R.cv.height = Math.max(1, r.height * R.dpr | 0); R.vw = r.width; R.vh = r.height;
+  if (GS && GS.S && R.vw > 0) clampCam();
 }
 function setupTerrain() {
   const S = GS.S; R.terr = document.createElement('canvas'); R.terr.width = S.W; R.terr.height = S.H;
   R.tctx = R.terr.getContext('2d'); R.timg = R.tctx.createImageData(S.W, S.H); R.rowPtr = 0;
   refreshTerrain(S.H); fitCamera();
 }
-function fitCamera() { const S = GS.S; R.cam.x = S.W / 2; R.cam.y = S.H / 2; R.cam.z = Math.max(1, Math.min(R.vw / S.W, R.vh / S.H) * 0.98); R.minZ = R.cam.z * 0.8; }
+function fitZ() { const S = GS.S; return R.vw > 10 && R.vh > 10 ? Math.min(R.vw / S.W, R.vh / S.H) : 2; }
+function fitCamera() { const S = GS.S; R.cam.x = S.W / 2; R.cam.y = S.H / 2; R.cam.z = fitZ() * 0.98; R.follow = false; clampCam(); }
+// 地図を真ん中に戻す（ズームはそのまま。小さくなりすぎていたら全体が見える大きさに）
+function centerCamera() { const S = GS.S; R.cam.x = S.W / 2; R.cam.y = S.H / 2; R.follow = false; if (!(R.cam.z >= fitZ() * 0.9)) R.cam.z = fitZ() * 0.98; clampCam(); }
 const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 const hexRgb = h => { const c = h.replace('#', ''); return [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)]; };
 const TREE_RGB = {};
@@ -2990,21 +3156,23 @@ function refreshTerrain(rows) {
 }
 function w2s(x, y) { return [(x - R.cam.x) * R.cam.z + R.vw / 2, (y - R.cam.y) * R.cam.z + R.vh / 2]; }
 function s2w(sx, sy) { return [(sx - R.vw / 2) / R.cam.z + R.cam.x, (sy - R.vh / 2) / R.cam.z + R.cam.y]; }
-function clampCam() { const S = GS.S; R.cam.z = Math.max(R.minZ || 0.5, Math.min(56, R.cam.z)); R.cam.x = Math.max(0, Math.min(S.W, R.cam.x)); R.cam.y = Math.max(0, Math.min(S.H, R.cam.y)); }
+function clampCam() { const S = GS.S; R.minZ = Math.max(0.25, fitZ() * 0.85); // 全体表示より小さくしすぎない（地図が行方不明にならないように）
+  if (!isFinite(R.cam.z)) R.cam.z = fitZ(); if (!isFinite(R.cam.x)) R.cam.x = S.W / 2; if (!isFinite(R.cam.y)) R.cam.y = S.H / 2;
+  R.cam.z = Math.max(R.minZ, Math.min(56, R.cam.z)); R.cam.x = Math.max(0, Math.min(S.W, R.cam.x)); R.cam.y = Math.max(0, Math.min(S.H, R.cam.y)); }
 
 // ---------- 重ねる地図（ヒートマップ） ----------
 const LAYERS = {
-  veg:{n:'植生の量', f:i => { const S = GS.S; return S.gSp[i] ? Math.min(1, S.gBio[i] / (PLANTS[S.gSp[i] - 1].max * 0.7)) : 0; }, c:[[240,230,200],[40,130,40]]},
-  water:{n:'水場までの距離', f:i => { const d = GS.S.wdist[i]; return d === 65535 ? 1 : Math.min(1, d / 30); }, c:[[40,120,220],[230,200,150]]},
-  soil:{n:'土の栄養', f:i => Math.min(1, GS.S.soil[i] / 1.1), c:[[230,210,170],[90,60,30]]},
-  dens:{n:'生き物の数', grid:true, c:[[255,255,255],[200,40,120]]},
-  danger:{n:'危険度（肉食の多さ）', grid:true, pred:true, c:[[255,255,255],[200,40,40]]},
-  plant:{n:'植物の状態：緑＝よく茂る／黄＝食べられて減った／茶＝はげ地／赤＝樹皮を食べられた木', fc:i => { const S = GS.S; const t = TER[S.ter[i]]; if (t.grp === 'water') return [70, 110, 160];
+  veg:{n:'植生の量\n濃い緑ほど草が多い', f:i => { const S = GS.S; return S.gSp[i] ? Math.min(1, S.gBio[i] / (PLANTS[S.gSp[i] - 1].max * 0.7)) : 0; }, c:[[240,230,200],[40,130,40]]},
+  water:{n:'水場までの距離\n青＝近い 茶＝遠い', f:i => { const d = GS.S.wdist[i]; return d === 65535 ? 1 : Math.min(1, d / 30); }, c:[[40,120,220],[230,200,150]]},
+  soil:{n:'土の栄養\n茶色が濃いほど肥えた土', f:i => Math.min(1, GS.S.soil[i] / 1.1), c:[[230,210,170],[90,60,30]]},
+  dens:{n:'生き物の数\n赤いほど混んでいる', grid:true, c:[[255,255,255],[200,40,120]]},
+  danger:{n:'危険度\n赤いほど肉食動物が多い', grid:true, pred:true, c:[[255,255,255],[200,40,40]]},
+  plant:{n:'植物の状態\n緑＝茂る 黄＝減った 茶＝はげ地 赤＝樹皮の傷', fc:i => { const S = GS.S; const t = TER[S.ter[i]]; if (t.grp === 'water') return [70, 110, 160];
     if (S.tSp[i] && S.tDmg && S.tDmg[i] > 0.05) return mix([240, 170, 150], [200, 30, 30], Math.min(1, S.tDmg[i]));
     if (S.tSp[i]) return mix([120, 170, 110], [20, 90, 40], Math.min(1, S.tSize[i]));
     if (!S.gSp[i]) return t.k === 'rock' || t.k === 'snow' ? [200, 200, 200] : [150, 110, 70];
     const r = Math.min(1, S.gBio[i] / PLANTS[S.gSp[i] - 1].max); return r < 0.15 ? mix([140, 95, 55], [215, 190, 90], r / 0.15) : r < 0.5 ? mix([225, 200, 90], [150, 190, 70], (r - 0.15) / 0.35) : mix([150, 190, 70], [40, 140, 50], (r - 0.5) / 0.5); }},
-  insect:{n:'虫の量', f:i => { const S = GS.S, c = cellOf(i); let s = 0; for (const a of S.ins) s += a[c]; return Math.min(1, s / 2.5); }, c:[[250,245,230],[150,90,30]]},
+  insect:{n:'虫の量\n茶色が濃いほど虫が多い', f:i => { const S = GS.S, c = cellOf(i); let s = 0; for (const a of S.ins) s += a[c]; return Math.min(1, s / 2.5); }, c:[[250,245,230],[150,90,30]]},
 };
 function buildLayer() {
   const L = LAYERS[R.layer], S = GS.S; if (!L) return;
@@ -3017,6 +3185,35 @@ function buildLayer() {
   lx.putImageData(im, 0, 0); R.layerT = performance.now();
 }
 
+// ---------- 選んだ種類の分布（パレットで選んだとき） ----------
+function buildFocus() {
+  const f = R.focus, S = GS.S; R.focusT = performance.now();
+  const swarm = f.kind === 'animal' && !!ANIMALS[f.id].swarm;
+  if (f.kind === 'animal' && !swarm) { R.fcv = null; return; }
+  const cell = f.kind === 'insect' || swarm, w = cell ? S.icW : S.W, h = cell ? S.icH : S.H; R.fcell = cell;
+  if (!R.fcv) R.fcv = document.createElement('canvas'); if (R.fcv.width !== w || R.fcv.height !== h) { R.fcv.width = w; R.fcv.height = h; }
+  const fx = R.fcv.getContext('2d'), im = fx.createImageData(w, h), d = im.data; let val;
+  if (f.kind === 'insect') { const arr = S.ins[INI[f.id]]; val = k => Math.sqrt(Math.min(1, arr[k] / 0.7)); }
+  else if (swarm) { const arr = S.swm[f.id]; val = k => arr ? Math.sqrt(Math.min(1, arr[k] / 0.6)) : 0; }
+  else if (f.kind === 'plant') { const pi = PLI[f.id], mx = PLANTS[pi - 1].max; val = k => S.gSp[k] === pi ? 0.35 + 0.65 * Math.min(1, S.gBio[k] / mx) : 0; }
+  else if (f.kind === 'tree') { const ti = TRI[f.id]; val = k => S.tSp[k] === ti ? 0.4 + 0.6 * S.tSize[k] : 0; }
+  else { const fi = FUNGI.findIndex(q => q.id === f.id) + 1; val = k => S.fSp[k] === fi ? 0.4 + 0.6 * Math.min(1, S.fung[k]) : 0; }
+  for (let k = 0; k < w * h; k++) { const v = val(k); if (v > 0.03) { const o = k * 4; d[o] = 255; d[o + 1] = Math.round(225 - 175 * v); d[o + 2] = Math.round(70 - 40 * v); d[o + 3] = Math.round(70 + 185 * v); } }
+  fx.putImageData(im, 0, 0);
+}
+function drawFocusHeat(x, now, ox, oy, z) {
+  if (!R.focusT || now - R.focusT > 1000) buildFocus(); if (!R.fcv) return; const S = GS.S;
+  x.fillStyle = 'rgba(10,16,24,.45)'; x.fillRect(0, 0, R.vw, R.vh);
+  x.imageSmoothingEnabled = R.fcell; const w = R.fcell ? S.icW * IC : S.W, h = R.fcell ? S.icH * IC : S.H; x.drawImage(R.fcv, ox, oy, w * z, h * z); x.imageSmoothingEnabled = false;
+}
+function drawFocusRings(x, now, z) {
+  const f = R.focus; if (!f || f.kind !== 'animal' || ANIMALS[f.id].swarm) return; const A = ANIMALS[f.id];
+  x.fillStyle = 'rgba(10,16,24,.38)'; x.fillRect(0, 0, R.vw, R.vh);
+  const pulse = 0.75 + 0.25 * Math.sin(now / 250); x.lineWidth = 2.5;
+  for (const a of GS.animals) { if (a.dead || a.away || a.sp !== f.id) continue; const [sx, sy] = w2s(a.x, a.y); if (sx < -30 || sy < -30 || sx > R.vw + 30 || sy > R.vh + 30) continue;
+    const r = Math.max(6, z * A.sz * 0.75) * pulse; x.fillStyle = 'rgba(255,216,74,.28)'; x.strokeStyle = '#ffd84a'; x.beginPath(); x.arc(sx, sy - (z >= 4 ? r * 0.6 : 0), r, 0, 6.28); x.fill(); x.stroke(); }
+}
+
 // ---------- メインの描画 ----------
 function draw(now) {
   const g = GS, x = R.ctx, S = g.S, z = R.cam.z;
@@ -3027,6 +3224,7 @@ function draw(now) {
   x.imageSmoothingEnabled = z < 6; x.imageSmoothingQuality = 'high';
   x.drawImage(R.terr, ox, oy, S.W * z, S.H * z);
   if (R.layer) { if (!R.layerT || now - R.layerT > 1000) buildLayer(); x.globalAlpha = 0.6; x.imageSmoothingEnabled = true; x.drawImage(R.lc, ox, oy, S.W * z, S.H * z); x.globalAlpha = 1; x.imageSmoothingEnabled = false; }
+  if (R.focus) drawFocusHeat(x, now, ox, oy, z);
   const [wx0, wy0] = s2w(0, 0), [wx1, wy1] = s2w(R.vw, R.vh);
   const tx0 = Math.max(0, wx0 - 2 | 0), ty0 = Math.max(0, wy0 - 2 | 0), tx1 = Math.min(S.W - 1, wx1 + 2 | 0), ty1 = Math.min(S.H - 1, wy1 + 4 | 0);
   const fast = g.speedN >= 100 && g.settings.fastDraw !== false;
@@ -3096,6 +3294,7 @@ function draw(now) {
   }
   // 天気
   drawWeather(x, now);
+  if (R.focus) drawFocusRings(x, now, z);
   // 選択・ブラシ・ゾーン
   for (const r of g.reserves) if (g.t < r.until) ring(x, r.x, r.y, r.r, 'rgba(80,180,255,.8)', [6, 4]);
   for (const r of g.rainZones) if (g.t < r.until) ring(x, r.x, r.y, r.r, 'rgba(120,170,255,.6)', [2, 4]);
@@ -3258,7 +3457,10 @@ function drawMini() {
   x.imageSmoothingEnabled = true; x.drawImage(R.terr, 0, 0, w, h);
   const kx = w / S.W, ky = h / S.H;
   const n = g.animals.length, step = Math.max(1, Math.floor(n / 1500));
-  for (let k = 0; k < n; k += step) { const a = g.animals[k]; if (a.dead || a.away) continue; x.fillStyle = CATS[ANIMALS[a.sp].cat].col; x.fillRect(a.x * kx - 1, a.y * ky - 1, 2, 2); }
+  const f = R.focus;
+  if (f) { x.fillStyle = 'rgba(10,16,24,.45)'; x.fillRect(0, 0, w, h); if (R.fcv) { x.drawImage(R.fcv, 0, 0, R.fcell ? S.icW * IC * kx : w, R.fcell ? S.icH * IC * ky : h); } }
+  if (f && f.kind === 'animal' && !ANIMALS[f.id].swarm) { x.fillStyle = '#ffd84a'; x.strokeStyle = 'rgba(0,0,0,.6)'; x.lineWidth = 1; for (const a of g.animals) { if (a.dead || a.away || a.sp !== f.id) continue; x.beginPath(); x.arc(a.x * kx, a.y * ky, 2.6, 0, 6.28); x.fill(); x.stroke(); } }
+  else if (!f) for (let k = 0; k < n; k += step) { const a = g.animals[k]; if (a.dead || a.away) continue; x.fillStyle = CATS[ANIMALS[a.sp].cat].col; x.fillRect(a.x * kx - 1, a.y * ky - 1, 2, 2); }
   if (GS.fireUntil > GS.day || GS.burnN) { x.fillStyle = '#ff5a1f'; for (let i = 0; i < S.N; i++) if (S.burn[i]) x.fillRect((i % S.W) * kx - 1, ((i / S.W) | 0) * ky - 1, 2.5, 2.5); }
   const [wx0, wy0] = s2w(0, 0), [wx1, wy1] = s2w(R.vw, R.vh);
   x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.strokeRect(wx0 * kx, wy0 * ky, (wx1 - wx0) * kx, (wy1 - wy0) * ky);
@@ -3267,7 +3469,7 @@ function drawMini() {
 // ===== ui.js : 画面の操作・パネル・図鑑・設定・保存 =====
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
-const U = {tool:null, tab:'herb', brush:3, speed:1, playing:false, mode:'pair', graph:'animal', zTab:'animal', logFilter:'all', prefs:{}};
+const U = {rtab:'dash', isz:1, tool:null, tab:'herb', brush:3, speed:1, playing:false, mode:'pair', graph:'animal', zTab:'animal', logFilter:'all', prefs:{}};
 const STATE_JP = {idle:'のんびり歩いている', forage:'食べ物を探している', eat:'食事中', drink:'水を飲んでいる', gowater:'水場へ向かっている', sleep:'眠っている', rest:'休んでいる', flee:'逃げている！', chase:'獲物を追っている', stalk:'獲物に忍び寄っている', feed:'獲物を食べている', mate:'相手のもとへ向かっている', follow:'お母さんについていく', hib:'冬眠中', migrate:'大移動中', soak:'水に浸かって休んでいる', dormant:'泥の中で休眠中', away:'渡りで遠くの国へ', roam:'遠くまで探し歩いている', pounce:'獲物に飛びかかる', fight:'ほかのオスとけんか中', homing:'生まれた場所へ帰る途中', regroup:'群れに追いつこうとしている'};
 const CAUSE_JP = {injury:'反撃などのけが', eaten:'食べられた', starve:'飢え', thirst:'渇き', old:'老衰', disease:'病気', fire:'野火', flood:'洪水', hib:'冬眠中の飢え', fight:'けが', poison:'毒', removed:'駆除', away:'渡りの途中'};
 function loadPrefs() { try { U.prefs = JSON.parse(localStorage.getItem('inochi-prefs')) || {}; } catch (e) { U.prefs = {}; } }
@@ -3288,74 +3490,99 @@ function confirmBox(msg, ok) {
 }
 
 // ---------- 新しいゲーム ----------
+// 難易度でまとめて決まる個別設定（開始画面のid → 設定のキー）
+const PRESET_IDS = [['nHungH','hungerHerb'],['nHungC','hungerCarn'],['nThirst','thirstMul'],['nSwarm','swarmMul'],['nIns','insectMul'],['nWet','wetGrow'],['nDiver','diverRule']];
+const START_DIFFS = ['easy','normal','hard','survival'];
+function startSel(id, opts, v) { return `<select id="${id}">${opts.map(([k, n]) => `<option value="${k}" ${String(k) === String(v) ? 'selected' : ''}>${n}</option>`).join('')}</select>`; }
 function showStart(first) {
-  const p = loadProgress();
+  const p = loadProgress(); const dk = U.startDiff = U.startDiff || 'normal'; const pr = DIFF[dk].preset;
   const T = Object.entries(TEMPLATES).map(([k, t]) => `<option value="${k}">${t.n}</option>`).join('');
-  const D = Object.entries(DIFF).map(([k, d]) => `<option value="${k}" ${k === 'normal' ? 'selected' : ''}>${d.n}（${d.pts === Infinity ? '∞' : d.pts}pt）</option>`).join('');
+  const dbtn = k => `<button type="button" role="radio" class="dbtn d-${k}" data-diff="${k}" aria-checked="${k === dk}"><b>${DIFF[k].n}</b><small>${DIFF[k].pts === Infinity ? '∞' : DIFF[k].pts}pt</small></button>`;
   openModal(`
   <div class="start">
-    <div class="start-art"><canvas id="startArt" width="560" height="180"></canvas></div>
-    <h1>いきものの輪</h1>
-    <p class="lead">植物と虫と動物を置いて、食物連鎖のバランスを保ちながら、生態系をできるだけ長く続けよう。動物がいなくなったらゲームオーバー。</p>
+    <div class="start-art"><canvas id="startArt" width="560" height="140"></canvas></div>
+    <div class="start-head"><h1>いきものの輪</h1><div class="start-links"><button class="btn" id="nHow">📖 遊び方</button><button class="btn" id="nTut">🎓 チュートリアル</button></div></div>
+    <p class="lead">植物と虫と動物を置いて、食物連鎖のバランスを保ちながら、生態系をできるだけ長く続けよう。</p>
     <div class="form">
-      <label>気候<select id="nClim"><option value="jp">日本型（春・夏・秋・冬）</option><option value="sv">アフリカ型（雨季・乾季）</option></select></label>
+      <label>気候${startSel('nClim', [['jp','日本型（四季）'],['sv','アフリカ型（雨季・乾季）']], 'jp')}</label>
       <label>マップ<select id="nTmpl">${T}</select></label>
-      <label>広さ<select id="nSize"><option value="128">小 128×128</option><option value="256" selected>中 256×256</option><option value="512">大 512×512</option><option value="1024">特大 1024×1024（高性能PC向け）</option></select></label>
-      <label>難易度<select id="nDiff">${D}</select></label>
+      <label>広さ${startSel('nSize', [[128,'小 128×128'],[256,'中 256×256'],[512,'大 512×512'],[1024,'特大 1024（高性能PC向け）']], 256)}</label>
       <label>シード（同じ文字なら同じ地形）<input id="nSeed" value="${'いのち' + Math.floor(Math.random() * 9000 + 1000)}"></label>
-      <label>遺伝と進化<select id="nGenes"><option value="1">あり（子は親の特徴を受け継ぎ、少しずつ変わる）</option><option value="0">なし</option></select></label>
-      <label>草食・雑食の空腹の減り方<select id="nHungH"><option value="0.6">ゆっくり（0.6倍）</option><option value="0.8">やや遅い（0.8倍）</option><option value="1" selected>ふつう</option><option value="1.25">やや速い（1.25倍）</option><option value="1.5">速い（1.5倍）</option></select></label>
-      <label>肉食の空腹の減り方（狩りの回数）<select id="nHungC"><option value="0.5">ゆっくり（0.5倍）</option><option value="0.75">やや遅い（0.75倍）</option><option value="1" selected>ふつう</option><option value="1.25">やや速い（1.25倍）</option><option value="1.5">速い（1.5倍）</option></select></label>
-      <label>小さな生き物（ネズミ・魚・カエルなど）の増え方<select id="nSwarm"><option value="1">ゆっくり</option><option value="1.6" selected>ふつう</option><option value="2.4">速い</option><option value="3.5">とても速い</option></select></label>
-      <label>雨季（日本は春〜夏）の植物の育ち方<select id="nWet"><option value="1">ふつう</option><option value="1.5" selected>よく育つ</option><option value="2">とてもよく育つ</option><option value="2.5">すごく育つ</option></select></label>
-      <label>虫の増え方<select id="nIns"><option value="1">ゆっくり</option><option value="1.5" selected>ふつう</option><option value="2.2">速い</option><option value="3">とても速い</option></select></label>
-      <label>生物多様性のルール（年数に応じて必要な動物の種類。下回っても猶予の間に回復すれば続けられます）<select id="nDiver"><option value="off">なし</option><option value="easy">ゆるい（10年で2種・20年で3種・30年で4種、猶予3年）</option><option value="normal" selected>ふつう（5年で2種・10年で3種・20年で4種・30年で5種、猶予2年）</option><option value="hard">きびしい（3年で3種・10年で4種・20年で5種・30年で6種、猶予1年）</option></select></label>
-      <label>水分の減り方<select id="nThirst"><option value="0.6">ゆっくり（0.6倍）</option><option value="0.8">やや遅い（0.8倍）</option><option value="1" selected>ふつう</option><option value="1.25">やや速い（1.25倍）</option></select></label>
-      <details class="more"><summary>地形とルールを細かく設定</summary>
-        <div class="form">
-          <label>水の多さ <input type="range" id="nWater" min="0.03" max="0.4" step="0.01" value="0.12"></label>
-          <label>山の多さ <input type="range" id="nMount" min="0" max="0.4" step="0.01" value="0.15"></label>
-          <label>森の多さ <input type="range" id="nForest" min="0" max="0.8" step="0.02" value="0.4"></label>
-          <label>川の本数 <input type="range" id="nRivers" min="0" max="18" step="1" value="8"></label>
-          <label>島にする <input type="range" id="nIsland" min="0" max="1" step="0.1" value="0"></label>
-          <label>1日の長さ（1倍速）<select id="nDay"><option value="12">12秒</option><option value="24" selected>24秒</option><option value="48">48秒</option></select></label>
-          <label>1年の日数<select id="nYear"><option value="20">20日</option><option value="40" selected>40日</option><option value="80">80日</option></select></label>
-          <label>初期ポイント（空欄で難易度どおり）<input id="nPts" type="number" min="100" step="100" placeholder="自動"></label>
-          <label>ゲームオーバー条件<select id="nOver"><option value="standard">標準（動物がいなくなる、または外来種だけになったら）</option><option value="insects">虫も動物に数える</option><option value="apex">頂点捕食者がいなくなったら</option><option value="none">ゲームオーバーなし</option></select></label>
-          <label class="chk"><input type="checkbox" id="nAll" ${p.unlock ? '' : 'disabled'}> これまでに解禁した種をすべて使う（${p.unlock || 0}年まで解禁済み）</label>
-          <label class="chk"><input type="checkbox" id="nEdit"> 地形エディタで地形を描いてから始める</label>
-        </div>
-      </details>
     </div>
+    <div class="diffs"><div class="dhead">難易度 <span id="nCustom" class="badge" hidden>カスタム</span></div>
+      <div class="dsel" role="radiogroup" aria-label="難易度">${START_DIFFS.map(dbtn).join('')}</div>
+      <p class="ddesc" id="nDiffD"></p>
+      <label class="chk small"><input type="checkbox" id="nSandbox"> サンドボックス（ポイント無限・スコアなしで自由に実験）</label></div>
+    <p class="muted small cat-note">難易度を選ぶと下の設定がまとめて変わります。開いて個別に変えることもできます。</p>
+    <details class="cat"><summary><span>🍖 生き物のくらし</span><small id="sumLife"></small></summary><div class="form">
+      <label>草食・雑食の空腹の減り方${startSel('nHungH', [[0.6,'ゆっくり（0.6倍）'],[0.8,'やや遅い（0.8倍）'],[1,'ふつう'],[1.25,'やや速い（1.25倍）'],[1.5,'速い（1.5倍）']], pr.hungerHerb)}</label>
+      <label>肉食の空腹の減り方（狩りの回数）${startSel('nHungC', [[0.5,'ゆっくり（0.5倍）'],[0.75,'やや遅い（0.75倍）'],[1,'ふつう'],[1.25,'やや速い（1.25倍）'],[1.5,'速い（1.5倍）']], pr.hungerCarn)}</label>
+      <label>水分の減り方${startSel('nThirst', [[0.6,'ゆっくり（0.6倍）'],[0.8,'やや遅い（0.8倍）'],[1,'ふつう'],[1.25,'やや速い（1.25倍）']], pr.thirstMul)}</label>
+      <label>遺伝と進化${startSel('nGenes', [[1,'あり（子は親に似て少しずつ変わる）'],[0,'なし']], 1)}</label></div></details>
+    <details class="cat"><summary><span>🌱 増え方と育ち方</span><small id="sumGrow"></small></summary><div class="form">
+      <label>小さな生き物（ネズミ・魚・カエル）の増え方${startSel('nSwarm', [[1,'ゆっくり'],[1.6,'ふつう'],[2.4,'速い'],[3.5,'とても速い']], pr.swarmMul)}</label>
+      <label>虫の増え方${startSel('nIns', [[1,'ゆっくり'],[1.5,'ふつう'],[2.2,'速い'],[3,'とても速い']], pr.insectMul)}</label>
+      <label>雨季（日本は春〜夏）の植物の育ち方${startSel('nWet', [[1,'ふつう'],[1.5,'よく育つ'],[2,'とてもよく育つ'],[2.5,'すごく育つ']], pr.wetGrow)}</label></div></details>
+    <details class="cat"><summary><span>🦋 多様性とゲームオーバー</span><small id="sumRule"></small></summary><div class="form">
+      <label class="wide">生物多様性のルール（年数に応じて必要な動物の種類。下回っても猶予の間に回復すれば続けられる）${startSel('nDiver', [['off','なし'],['easy','ゆるい（10年で2種・20年で3種…猶予3年）'],['normal','ふつう（5年で2種・10年で3種…猶予2年）'],['hard','きびしい（3年で3種・10年で4種…猶予1年）'],['extreme','げきむず（2年で3種・5年で4種・10年で5種…猶予1年）']], pr.diverRule)}</label>
+      <label class="wide">ゲームオーバー条件${startSel('nOver', [['standard','標準（動物がいなくなる／外来種だけになる）'],['insects','虫も動物に数える'],['apex','頂点捕食者がいなくなったら'],['none','ゲームオーバーなし']], 'standard')}</label></div></details>
+    <details class="cat"><summary><span>🗺 地形</span><small>水・山・森・川</small></summary><div class="form">
+      <label>水の多さ <input type="range" id="nWater" min="0.03" max="0.4" step="0.01" value="0.12"></label>
+      <label>山の多さ <input type="range" id="nMount" min="0" max="0.4" step="0.01" value="0.15"></label>
+      <label>森の多さ <input type="range" id="nForest" min="0" max="0.8" step="0.02" value="0.4"></label>
+      <label>川の本数 <input type="range" id="nRivers" min="0" max="18" step="1" value="8"></label>
+      <label>島にする <input type="range" id="nIsland" min="0" max="1" step="0.1" value="0"></label>
+      <label class="chk"><input type="checkbox" id="nEdit"> 地形エディタで地形を描いてから始める</label></div></details>
+    <details class="cat"><summary><span>⏱ 時間とその他</span><small id="sumTime"></small></summary><div class="form">
+      <label>1日の長さ（1倍速）${startSel('nDay', [[12,'12秒'],[24,'24秒'],[48,'48秒']], 24)}</label>
+      <label>1年の日数${startSel('nYear', [[20,'20日'],[40,'40日'],[80,'80日']], 40)}</label>
+      <label>初期ポイント（空欄で難易度どおり）<input id="nPts" type="number" min="100" step="100" placeholder="自動"></label>
+      <label class="chk"><input type="checkbox" id="nAll" ${p.unlock ? '' : 'disabled'}> これまでに解禁した種をすべて使う（${p.unlock || 0}年まで解禁済み）</label></div></details>
     <div class="row end">${first ? '' : '<button class="btn" id="nCancel">もどる</button>'}<button class="btn" id="nLoad">保存データから再開</button><button class="btn primary big" id="nGo">この大地で始める</button></div>
   </div>`, 'start-modal');
   drawStartArt();
+  const sumUp = () => {
+    const v = id => $('#' + id).selectedOptions[0].textContent.replace(/（.*$/, '');
+    $('#sumLife').textContent = `草食${v('nHungH')}・肉食${v('nHungC')}・水${v('nThirst')}`;
+    $('#sumGrow').textContent = `小さな生き物${v('nSwarm')}・虫${v('nIns')}・植物${v('nWet')}`;
+    $('#sumRule').textContent = `多様性${v('nDiver')}`; $('#sumTime').textContent = `1日${v('nDay')}・1年${v('nYear')}`;
+    const pr = DIFF[U.startDiff].preset; const custom = PRESET_IDS.some(([id, k]) => String($('#' + id).value) !== String(pr[k]));
+    $('#nCustom').hidden = !custom;
+    $('#nDiffD').textContent = ($('#nSandbox').checked ? 'サンドボックス：' + DIFF.sandbox.d + '。生き物の設定は' : '') + DIFF[U.startDiff].d + (custom ? '（個別の設定を変えています）' : '');
+  };
+  const setDiff = k => { U.startDiff = k; const pr = DIFF[k].preset; for (const [id, key] of PRESET_IDS) $('#' + id).value = pr[key];
+    document.querySelectorAll('[data-diff]').forEach(b => b.setAttribute('aria-checked', b.dataset.diff === k)); sumUp(); };
+  document.querySelectorAll('[data-diff]').forEach(b => b.onclick = () => setDiff(b.dataset.diff));
+  $('.start').addEventListener('change', sumUp); setDiff(dk);
   $('#nTmpl').onchange = () => { const t = TEMPLATES[$('#nTmpl').value]; if (t.clim) $('#nClim').value = t.clim; for (const [k, id] of [['water','nWater'],['mount','nMount'],['forest','nForest'],['rivers','nRivers'],['island','nIsland']]) if (t[k] !== undefined) $('#' + id).value = t[k]; };
   if ($('#nCancel')) $('#nCancel').onclick = closeModal;
   $('#nLoad').onclick = () => showSaves(true);
+  $('#nHow').onclick = () => showHow(0, () => showStart(first));
+  $('#nTut').onclick = startTutorial;
   $('#nGo').onclick = () => {
-    const o = {clim:$('#nClim').value, template:$('#nTmpl').value, size:+$('#nSize').value, diff:$('#nDiff').value, seed:$('#nSeed').value || 'いのち',
+    const sb = $('#nSandbox').checked;
+    const o = {clim:$('#nClim').value, template:$('#nTmpl').value, size:+$('#nSize').value, diff:sb ? 'sandbox' : U.startDiff, seed:$('#nSeed').value || 'いのち',
       water:+$('#nWater').value, mount:+$('#nMount').value, forest:+$('#nForest').value, rivers:+$('#nRivers').value, island:+$('#nIsland').value,
       daysPerYear:+$('#nYear').value, startPts:+$('#nPts').value || 0, allUnlocked:$('#nAll').checked,
       settings:{overRule:$('#nOver').value, genes:$('#nGenes').value === '1', hungerHerb:+$('#nHungH').value, hungerCarn:+$('#nHungC').value, thirstMul:+$('#nThirst').value, swarmMul:+$('#nSwarm').value, insectMul:+$('#nIns').value, wetGrow:+$('#nWet').value, diverRule:$('#nDiver').value}};
-    U.daySec = +$('#nDay').value; U.editor = $('#nEdit').checked;
+    U.daySec = +$('#nDay').value; U.editor = $('#nEdit').checked; U.tut = null;
     if (o.template !== 'random') { const t = TEMPLATES[o.template]; if (t.clim) o.clim = t.clim; }
     closeModal(); startGame(o);
   };
 }
 function drawStartArt() {
   const c = $('#startArt'); if (!c) return; const x = c.getContext('2d');
-  const gr = x.createLinearGradient(0, 0, 0, 180); gr.addColorStop(0, '#8fd0f0'); gr.addColorStop(1, '#dff3e0'); x.fillStyle = gr; x.fillRect(0, 0, 560, 180);
+  x.save(); x.scale(1, c.height / 180); const gr = x.createLinearGradient(0, 0, 0, 180); gr.addColorStop(0, '#8fd0f0'); gr.addColorStop(1, '#dff3e0'); x.fillStyle = gr; x.fillRect(0, 0, 560, 180);
   x.fillStyle = '#b9dca0'; x.beginPath(); x.moveTo(0, 120); x.quadraticCurveTo(160, 80, 300, 115); x.quadraticCurveTo(440, 145, 560, 100); x.lineTo(560, 180); x.lineTo(0, 180); x.fill();
   x.fillStyle = '#7fbf6a'; x.beginPath(); x.moveTo(0, 150); x.quadraticCurveTo(220, 120, 560, 150); x.lineTo(560, 180); x.lineTo(0, 180); x.fill();
   x.save(); x.translate(470, 150); x.scale(1.6, 1.6); drawTreeShape(x, TREES[0], 0, 0, 1, 'summer'); x.restore();
   x.save(); x.translate(70, 160); x.scale(1.2, 1.2); drawTreeShape(x, TREES[6], 0, 0, 1, 'wet'); x.restore();
   const put = (id, sex, cx, by, px, flip) => { const sp = SPI[id]; const s = getSprite(sp, sex, false, false, px); x.save(); x.translate(cx, by); if (flip) x.scale(-1, 1); x.drawImage(s, -px / 2, -px * 0.9, px, px); x.restore(); };
-  put('kirin', 1, 130, 172, 120); put('zou', 1, 210, 176, 110, true); put('lion', 0, 300, 172, 76); put('shika', 0, 380, 168, 70, true); put('usagi', 1, 430, 172, 40); put('kitsune', 0, 520, 174, 56, true); put('kiji', 0, 255, 178, 34);
+  put('kirin', 1, 130, 172, 120); put('zou', 1, 210, 176, 110, true); put('lion', 0, 300, 172, 76); put('shika', 0, 380, 168, 70, true); put('usagi', 1, 430, 172, 40); put('kitsune', 0, 520, 174, 56, true); put('kiji', 0, 255, 178, 34); x.restore();
 }
 
 // ---------- ゲーム開始 ----------
-function startGame(o, loaded) { U.gz = null; U.ghide = null;
+function startGame(o, loaded) { U.gz = null; U.ghide = null; U.tut = null; tutShow(); U.viewOnly = false; U.viewAuto = false; R.focus = null;
   if (!loaded) newGame(o);
   GS.hooks = makeHooks();
   setupTerrain(); R.sel = null; R.follow = false; U.tool = null; U.playing = false;
@@ -3380,6 +3607,7 @@ function makeHooks() {
     favEvent:() => pauseFor('fav'),
     favDied:(a, cn, age) => { toast(`★ ${a.name}が${cn}で死にました（${age}歳）`, 'bad', 6000); pauseFor('fav'); },
     gameOver:() => { setPlaying(false); showGameOver(); },
+    warn:(s, why) => { toast(`⚠ ${ANIMALS[s].n}が絶滅しそうです（${why}）`, 'warn', 6500); if (U.rtab === 'dash') drawDash(true); },
     diverWarn:(k, need, left) => toast(`⚠ 動物の種類が${k}種しかいません（必要${need}種）。あと${left}日で回復しないと環境崩壊です`, 'warn', 7000),
     year:() => { if (U.prefs.autosave !== 'off') { const every = U.prefs.autosave === '5' ? 5 : 1; if (GS.year % every === 0) saveGame('auto').catch(() => {}); } zukanRewards(); },
     season:() => {},
@@ -3411,62 +3639,113 @@ function updateTop() {
 
 // ---------- パレット ----------
 const TABS = [['plant','植物'],['fungus','菌類'],['insect','虫'],['herb','草食'],['omni','雑食'],['carn','肉食'],['other','その他'],['interv','介入'],['terrain','地形']];
+const fmtN = v => v >= 10000 ? (v / 10000).toFixed(v >= 100000 ? 0 : 1) + '万' : Math.round(v).toLocaleString();
+// 種ごとの♂♀・子どもの数（1回の走査でまとめて数える）
+function sexCounts() { const m = ANIMALS.map(() => [0, 0, 0]); for (const a of GS.animals) if (!a.dead) { const q = m[a.sp]; q[a.sex]++; if (isBaby(a)) q[2]++; } return m; }
+function cntLabel(i, n) { const A = ANIMALS[i]; return n[i] ? `いま ${fmtN(n[i])}${A.swarm ? '匹' : '頭'}` : 'いない'; }
+function trendOf(s) { const h = GS.hist.pop[s], L = h.length; if (L < 3) return ''; const back = h[Math.max(0, L - 1 - Math.round(GS.Y / 4))] || 0, now = h[L - 1] || 0; if (now > back * 1.15 + 1) return '<span class="up" title="増えている">↑</span>'; if (now < back * 0.85 - 1) return '<span class="down" title="減っている">↓</span>'; return '<span class="flat" title="あまり変わらない">→</span>'; }
+function animalDetailHtml(i) {
+  const g = GS, A = ANIMALS[i], D = SPX[i], n = popCounts(), sc = sexCounts()[i], reg = g.S.clim;
+  const here = s => ANIMALS[s].reg === reg || ANIMALS[s].reg === 'both';
+  const chip = (s, kid) => `<span class="chip ${n[s] ? '' : 'none'}" title="${n[s] ? 'いまこの世界にいる' : 'いまはいない'}">${ANIMALS[s].n}${kid ? '（子）' : ''}${n[s] ? ` <b>${fmtN(n[s])}</b>` : ''}</span>`;
+  const prey = [...D.prey].filter(here).map(s => chip(s, D.babyFor.has(s) || A.babyOnly)).join('');
+  const plants = Object.keys(A.diet).filter(k => k !== 'meat').map(k => `<span class="chip plain">${DIET_JP[k]}</span>`).join('');
+  const preds = D.preds.filter(here).map(s => chip(s, SPX[s].babyFor.has(i))).join('') || '<span class="muted">ほぼいない</span>';
+  const risk = g.risk && g.risk[i];
+  const cnt = A.swarm ? `<p class="big2">約${fmtN(n[i])}<small>匹・${swarmCells(i)}区画</small> ${trendOf(i)}</p>`
+    : `<p class="big2">${n[i]}<small>頭</small> ${trendOf(i)}<span class="sexes"><span class="sex m">♂${sc[0]}</span><span class="sex f">♀${sc[1]}</span><span class="muted">子ども${sc[2]}</span></span></p>`;
+  return `${risk ? `<p class="risk">⚠ ${esc(risk.why)}</p>` : ''}${cnt}
+    <dl class="facts tight"><dt>食べる</dt><dd>${prey}${plants}</dd><dt>天敵</dt><dd>${preds}</dd><dt>暮らし</dt><dd>${{day:'昼', night:'夜', dusk:'朝夕', any:'昼夜'}[A.act]}に活動・${A.herd ? `群れ${A.herd[0]}〜${A.herd[1]}頭` : 'ひとりで暮らす'}・好む地形：${Object.entries(A.pref).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => GRP_JP[k]).join('・')}</dd></dl>
+    <p class="muted small">${A.swarm ? '地図の色が濃いところほどたくさんいます。' : '地図の黄色い輪が、いまいる場所です。'}</p>
+    <div class="row tight"><button class="btn sm" data-act="zukan" data-z="animal:${A.id}">図鑑で見る</button><button class="btn sm" data-act="find" data-sp="${i}">探す</button></div>`;
+}
+function otherDetailHtml(kind, id) {
+  const g = GS; let n = '', zt = kind === 'tree' ? 'plant' : kind;
+  if (kind === 'plant') n = `生えているマス：約${fmtN((g.plantCount && g.plantCount[PLI[id]]) || 0)}`;
+  else if (kind === 'tree') n = `この世界に約${fmtN((g.treeCount && g.treeCount[TRI[id]]) || 0)}本`;
+  else if (kind === 'insect') { const h = g.hist.ins[INI[id]]; n = `平均の密度：${Math.round((h[h.length - 1] || 0) * 100)}%`; }
+  else if (kind === 'fungus') { const k = FUNGI.findIndex(f => f.id === id) + 1; let c = 0; for (let i = 0; i < g.S.N; i += 7) if (g.S.fSp[i] === k) c += 7; n = `広がっているマス：約${fmtN(c)}`; }
+  return `<p class="big2 sm">${n}</p><p class="muted small">地図の色が濃いところほど多く${kind === 'insect' ? 'いま' : '生えていま'}す。地図をクリック（ドラッグ）すると${U.viewOnly ? '…いまは「見るだけ」なので置きません' : '置けます'}。</p>
+    <div class="row tight"><button class="btn sm" data-act="zukan" data-z="${zt}:${id}">図鑑で見る</button></div>`;
+}
+function viewBar() { return `<label class="viewonly"><input type="checkbox" id="viewOnly" ${U.viewOnly ? 'checked' : ''}> 👁 見るだけ（選んでも地図に置かない）</label>`; }
 function buildPalette() {
-  const g = GS; const reg = g.S.clim;
+  const g = GS; const reg = g.S.clim; const n = popCounts();
   const tabs = TABS.filter(([k]) => k !== 'terrain' || U.editor && !g.started || g.sandbox);
-  $('#ptabs').innerHTML = tabs.map(([k, n]) => `<button role="tab" class="${U.tab === k ? 'on' : ''}" data-tab="${k}">${n}</button>`).join('');
+  $('#ptabs').innerHTML = tabs.map(([k, nm]) => `<button role="tab" class="${U.tab === k ? 'on' : ''}" data-tab="${k}" aria-selected="${U.tab === k}">${nm}</button>`).join('');
   let html = '';
-  const animalCard = (A, i) => {
-    const ok = speciesAvailable(A);
-    const eats = A.prey ? A.prey.slice(0, 4).map(id => ANIMALS[SPI[id]].n).join('・') : Object.keys(A.diet).filter(k => k !== 'meat' && k !== 'carrion').map(k => DIET_JP[k]).slice(0, 3).join('・');
-    const preds = SPX[i].preds.filter(p => ANIMALS[p].reg === reg || ANIMALS[p].reg === 'both').slice(0, 3).map(p => ANIMALS[p].n).join('・') || 'ほぼなし';
-    return `<button class="card ${ok ? '' : 'locked'} ${U.tool && U.tool.kind === 'animal' && U.tool.sp === i ? 'sel' : ''}" data-kind="animal" data-id="${i}" ${ok ? '' : 'aria-disabled="true"'}>
-      <img src="${animalIcon(i, 1)}" alt=""><span class="nm">${A.n}</span><span class="cost">${ok ? A.cost + (A.swarm ? 'pt/区画' : 'pt') : A.unlock + '年で解禁'}</span>
-      <span class="sub">${A.swarm ? '区画に放す（ペア＝小さく、群れ＝広く）<br>' : ''}食べる：${eats}<br>天敵：${preds}</span></button>`;
-  };
+  const isSel = (kind, id) => U.tool && U.tool.kind === kind && String(U.tool.id) === String(id);
+  const card = (kind, id, img, nm, cost, extra, locked) => { const s = isSel(kind, id);
+    return `<button class="card ${locked ? 'locked' : ''} ${s ? 'sel' : ''}" data-kind="${kind}" data-id="${id}" aria-expanded="${s}" ${locked ? 'aria-disabled="true"' : ''}>${img}<span class="nm">${nm}</span><span class="cost">${cost}</span>${extra !== undefined ? `<span class="cnt">${extra}</span>` : ''}</button>${s && kind !== 'interv' && kind !== 'terrain' ? `<div class="cardx" id="cardx">${kind === 'animal' ? animalDetailHtml(+id) : otherDetailHtml(kind, id)}</div>` : ''}`; };
   if (['herb','omni','carn','other'].includes(U.tab)) {
     ANIMALS.forEach((A, i) => { if (A.invasive || (A.reg !== reg && A.reg !== 'both')) return;
-      const c = A.cat; const t = U.tab === 'other' ? ['insect','scav','aqua'].includes(c) : c === U.tab; if (t) html += animalCard(A, i); });
-    html = `<div class="modes" role="group" aria-label="置き方">${[['pair','ペア'],['group','群れ'],['male','♂だけ'],['female','♀だけ']].map(([k, n]) => `<button class="${U.mode === k ? 'on' : ''}" data-mode="${k}">${n}</button>`).join('')}</div>` + html;
+      const c = A.cat; const t = U.tab === 'other' ? ['insect','scav','aqua'].includes(c) : c === U.tab; if (!t) return; const ok = speciesAvailable(A);
+      html += card('animal', i, `<img src="${animalIcon(i, 1)}" alt="">`, A.n, ok ? A.cost + (A.swarm ? 'pt/区画' : 'pt') : A.unlock + '年で解禁', `<span data-cnt="${i}">${cntLabel(i, n)}</span>`, !ok); });
+    // 外来種がいるときは「その他」にだけ表示（置けない）
+    if (U.tab === 'other') ANIMALS.forEach((A, i) => { if (A.invasive && n[i]) html += card('animal', i, `<img src="${animalIcon(i, 1)}" alt="">`, A.n + '（外来種）', '置けない', `<span data-cnt="${i}">${cntLabel(i, n)}</span>`, false); });
+    html = `<div class="modes" role="group" aria-label="置き方">${[['pair','ペア'],['group','群れ'],['male','♂だけ'],['female','♀だけ']].map(([k, nm]) => `<button class="${U.mode === k ? 'on' : ''}" data-mode="${k}">${nm}</button>`).join('')}</div>` + viewBar() + html;
   } else if (U.tab === 'plant') {
-    html += '<h4>地面の草</h4>' + PLANTS.filter(p => p.reg === reg || p.reg === 'both').map(p => `<button class="card ${U.tool && U.tool.id === p.id ? 'sel' : ''}" data-kind="plant" data-id="${p.id}"><img src="${plantIcon('plant', p.id)}" alt=""><span class="nm">${p.n}</span><span class="cost">${p.cost}pt/マス</span><span class="sub">${KIND_JP[p.kind]}。${esc(p.desc.split('。')[0])}</span></button>`).join('');
-    html += '<h4>木・低木</h4>' + TREES.filter(t => t.reg === reg).map(t => `<button class="card ${U.tool && U.tool.id === t.id ? 'sel' : ''}" data-kind="tree" data-id="${t.id}"><img src="${plantIcon('tree', t.id)}" alt=""><span class="nm">${t.n}</span><span class="cost">${t.cost}pt/本</span><span class="sub">${t.kind === 'shrub' ? '低木' : t.kind === 'conifer' ? '針葉樹' : '広葉樹'}。${t.fruit ? FRUIT_JP[t.fruit] + 'が実る' : '実はならない'}</span></button>`).join('');
-    html = brushUI() + html;
+    html += '<h4>地面の草</h4>' + PLANTS.filter(p => p.reg === reg || p.reg === 'both').map(p => card('plant', p.id, `<img src="${plantIcon('plant', p.id)}" alt="">`, p.n, p.cost + 'pt/マス')).join('');
+    html += '<h4>木・低木</h4>' + TREES.filter(t => t.reg === reg).map(t => card('tree', t.id, `<img src="${plantIcon('tree', t.id)}" alt="">`, t.n, t.cost + 'pt/本')).join('');
+    html = brushUI() + viewBar() + html;
   } else if (U.tab === 'fungus') {
-    html = brushUI() + FUNGI.map(f => `<button class="card ${U.tool && U.tool.id === f.id ? 'sel' : ''}" data-kind="fungus" data-id="${f.id}"><img src="${plantIcon('fungus', f.id)}" alt=""><span class="nm">${f.n}</span><span class="cost">${f.cost}pt/マス</span><span class="sub">${esc(f.desc.split('。')[0])}</span></button>`).join('');
+    html = brushUI() + viewBar() + FUNGI.map(f => card('fungus', f.id, `<img src="${plantIcon('fungus', f.id)}" alt="">`, f.n, f.cost + 'pt/マス')).join('');
   } else if (U.tab === 'insect') {
-    html = brushUI() + INSECTS.filter(I => I.reg === reg || I.reg === 'both').map(I => `<button class="card ${U.tool && U.tool.id === I.id ? 'sel' : ''}" data-kind="insect" data-id="${I.id}"><img src="${plantIcon('insect', I.id)}" alt=""><span class="nm">${I.n}</span><span class="cost">${I.cost}pt/区画</span><span class="sub">${esc(I.role)}</span></button>`).join('');
+    html = brushUI() + viewBar() + INSECTS.filter(I => I.reg === reg || I.reg === 'both').map(I => card('insect', I.id, `<img src="${plantIcon('insect', I.id)}" alt="">`, I.n, I.cost + 'pt/区画')).join('');
   } else if (U.tab === 'interv') {
-    html = Object.entries(INTERV).map(([k, I]) => { const lock = I.unlock && !g.sandbox && Math.max(g.unlockYear, g.diff.unlockAt) < I.unlock; return `<button class="card ${lock ? 'locked' : ''} ${U.tool && U.tool.id === k ? 'sel' : ''}" data-kind="interv" data-id="${k}"><span class="ico">${I.n.slice(0, 1)}</span><span class="nm">${I.n}</span><span class="cost">${lock ? I.unlock + '年で解禁' : intervCost(k) + 'pt'}</span><span class="sub">${I.d}</span></button>`; }).join('') + '<p class="note">使うたびにコストが上がりますが、日がたつと少しずつ元の値に戻ります（約8日で1段階）。</p>';
+    html = Object.entries(INTERV).map(([k, I]) => { const lock = I.unlock && !g.sandbox && Math.max(g.unlockYear, g.diff.unlockAt) < I.unlock; const s = isSel('interv', k);
+      return `<button class="card icard ${lock ? 'locked' : ''} ${s ? 'sel' : ''}" data-kind="interv" data-id="${k}"><span class="ico">${I.n.slice(0, 1)}</span><span class="nm">${I.n}</span><span class="cost">${lock ? I.unlock + '年で解禁' : intervCost(k, I.sized ? U.isz || 0 : 0) + 'pt'}</span><span class="sub">${I.d}</span></button>`
+        + (s && I.sized ? `<div class="cardx"><div class="sizes" role="group" aria-label="大きさ">${ISIZE.map(z => `<button class="${(U.isz || 0) === z.k ? 'on' : ''}" data-isz="${z.k}">${z.n}<small>${sizeTiles(z.r)}マス・${intervCost(k, z.k)}pt</small></button>`).join('')}</div></div>` : ''); }).join('')
+      + '<p class="note">使うたびにコストが上がりますが、日がたつと少しずつ元の値に戻ります（約8日で1段階）。</p>';
   } else if (U.tab === 'terrain') {
-    html = brushUI() + TER.map((t, i) => `<button class="card tcard ${U.tool && U.tool.kind === 'terrain' && U.tool.id === i ? 'sel' : ''}" data-kind="terrain" data-id="${i}"><span class="sw" style="background:rgb(${t.c})"></span><span class="nm">${t.n}</span></button>`).join('') + `<div class="row"><button class="btn" id="tSave">この地形を保存</button><button class="btn" id="tLoad">保存した地形を読み込む</button></div>`;
+    const tcard = (id, col, nm, sub) => `<button class="card tcard ${isSel('terrain', id) ? 'sel' : ''}" data-kind="terrain" data-id="${id}"><span class="sw" style="background:${col}"></span><span class="nm">${nm}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</button>`;
+    html = brushUI() + TER.map((t, i) => tcard(i, `rgb(${t.c})`, t.n) + (t.k === 'shallow' ? tcard('seasonal', 'linear-gradient(135deg,rgb(96,165,205) 50%,rgb(150,128,92) 50%)', '季節の水場', 'アフリカ型は乾季、日本型は干ばつのときに干上がる浅い水場') : '')).join('') + `<div class="row"><button class="btn" id="tSave">この地形を保存</button><button class="btn" id="tLoad">保存した地形を読み込む</button></div>`;
   }
   if (!g.started && ['herb','omni','carn','other'].includes(U.tab)) html = `<button class="btn primary wide" id="autoPlace">おすすめ配置（ポイント内で自動）</button>` + html;
-  $('#pbody').innerHTML = html;
-  if ($('#autoPlace')) $('#autoPlace').onclick = () => { const r = autoPlace(); toast(r.length ? `${r.length}組を置きました` : 'ポイントが足りません'); r.length && regZukanFromWorld(); updateTop(); };
+  const st = $('#pbody').scrollTop; $('#pbody').innerHTML = html; $('#pbody').scrollTop = st;
+  if ($('#autoPlace')) $('#autoPlace').onclick = () => { const r = autoPlace(); toast(r.length ? `${r.length}組を置きました` : 'ポイントが足りません'); r.length && regZukanFromWorld(); updateTop(); buildPalette(); };
   if ($('#tSave')) $('#tSave').onclick = saveCustomMap; if ($('#tLoad')) $('#tLoad').onclick = loadCustomMap;
+  setFocusFromTool();
 }
+// パレットの数と、開いているカードの中身を1秒ごとに新しくする
+function updatePaletteLive() {
+  if (!GS || !$('#pbody')) return; const n = popCounts();
+  document.querySelectorAll('#pbody [data-cnt]').forEach(el => { const t = cntLabel(+el.dataset.cnt, n); if (el.textContent !== t) el.textContent = t; });
+  const cx = $('#cardx'); if (cx && U.tool && !(cx.contains(document.activeElement) && document.activeElement.matches('input,select,textarea'))) { const t = U.tool; const h = t.kind === 'animal' ? animalDetailHtml(t.sp) : t.kind === 'interv' || t.kind === 'terrain' ? null : otherDetailHtml(t.kind, t.id); if (h !== null && cx.innerHTML !== h) cx.innerHTML = h; }
+}
+// 選んだ種類の分布を地図で強調する
+// 「探す」：その種のいる場所へ地図を動かす（押すたびに次の個体・次に濃い場所へ）
+function findSpecies(s) {
+  const A = ANIMALS[s], g = GS, S = g.S; U.findK = (U.findSp === s ? (U.findK || 0) + 1 : 0); U.findSp = s; let x, y;
+  if (A.swarm) { const arr = S.swm[s]; const cells = []; if (arr) for (let c = 0; c < arr.length; c++) if (arr[c] > 0.05) cells.push(c); cells.sort((p, q) => arr[q] - arr[p]); if (!cells.length) return toast('いまはいません', 'warn'); const c = cells[U.findK % Math.min(cells.length, 12)]; x = (c % S.icW) * IC + IC / 2; y = ((c / S.icW) | 0) * IC + IC / 2; }
+  else { const L = sameList(s); if (!L.length) return toast('いまはいません', 'warn'); const a = L[U.findK % L.length]; x = a.x; y = a.y; R.sel = a; if (U.rtab === 'obs') updateInfo(true); }
+  R.cam.x = x; R.cam.y = y; R.cam.z = Math.max(R.cam.z, 10); R.follow = false; clampCam(); if (window.innerWidth < 900) document.body.classList.remove('show-left');
+}
+function setFocusFromTool() { const t = U.tool; R.focus = t && ['animal','plant','tree','fungus','insect'].includes(t.kind) ? {kind:t.kind, id:t.kind === 'animal' ? t.sp : t.id} : null; R.focusT = 0; }
 const DIET_JP = {grass:'草', herb:'草花', leaf:'木の葉', leafHigh:'高い枝の葉', bark:'樹皮', fruit:'果実', seed:'種・木の実', root:'根', nectar:'花の蜜', mushroom:'キノコ', algae:'水草', det:'落ち葉', insect:'虫', worm:'ミミズ', meat:'動物', carrion:'死体'};
 const KIND_JP = {annual:'1年草', perennial:'多年草', fern:'シダ植物', moss:'コケ', aquatic:'水草', succulent:'多肉植物'};
 const FRUIT_JP = {nut:'木の実', berry:'小さな実', fruit:'果実'};
 function brushUI() { return `<label class="brush">ブラシの大きさ <input type="range" id="brushR" min="1" max="12" value="${U.brush}"> <b id="brushV">${U.brush}</b></label>`; }
 function selectTool(kind, id) {
   if (U.tool && U.tool.kind === kind && String(U.tool.id) === String(id)) { U.tool = null; R.brush = null; buildPalette(); return; }
-  U.tool = {kind, id: kind === 'animal' || kind === 'terrain' ? +id : id, sp: kind === 'animal' ? +id : undefined};
-  R.brush = kind === 'animal' ? null : kind === 'interv' ? (INTERV[id].r) : kind === 'insect' ? Math.max(IC / 2, U.brush) : U.brush;
+  U.tool = {kind, id: kind === 'animal' || (kind === 'terrain' && id !== 'seasonal') ? +id : id, sp: kind === 'animal' ? +id : undefined};
+  R.brush = toolBrush();
   buildPalette();
-  const n = kind === 'animal' ? ANIMALS[+id].n : kind === 'interv' ? INTERV[id].n : kind === 'terrain' ? TER[+id].n : (PLANTS.find(p => p.id === id) || TREES.find(p => p.id === id) || FUNGI.find(p => p.id === id) || INSECTS.find(p => p.id === id)).n;
-  showHint(`「${n}」を選択中：地図をクリックして置きます（Escで解除）`);
-  if (window.innerWidth < 900) document.body.classList.remove('show-left');
+  const n = kind === 'animal' ? ANIMALS[+id].n : kind === 'interv' ? INTERV[id].n : kind === 'terrain' ? (id === 'seasonal' ? '季節の水場' : TER[+id].n) : (PLANTS.find(p => p.id === id) || TREES.find(p => p.id === id) || FUNGI.find(p => p.id === id) || INSECTS.find(p => p.id === id)).n;
+  const dist = kind === 'animal' ? (ANIMALS[+id].swarm ? '色の濃いところがすみか' : '黄色い輪がいまいる場所') : kind === 'interv' || kind === 'terrain' ? '' : '色の濃いところに多い';
+  showHint(`「${n}」を選択中${dist ? '（' + dist + '）' : ''}：${U.viewOnly && kind !== 'interv' && kind !== 'terrain' ? '見るだけモードなので置きません' : '地図をクリックして置きます'}（Escで解除）`);
+  if (window.innerWidth < 900 && kind !== 'interv') document.body.classList.remove('show-left');
 }
+function toolBrush() { const t = U.tool; if (!t || t.kind === 'animal' || (U.viewOnly && t.kind !== 'interv' && t.kind !== 'terrain')) return null; if (t.kind === 'interv') return INTERV[t.id].sized ? Math.max(0.6, ISIZE[U.isz || 0].r) : INTERV[t.id].r; return t.kind === 'insect' ? Math.max(IC / 2, U.brush) : U.brush; }
 function useTool(wx, wy) {
   const g = GS, t = U.tool; let r;
+  if (U.viewOnly && t.kind !== 'interv' && t.kind !== 'terrain') return pick(wx, wy);
   if (t.kind === 'animal') {
     if (!speciesAvailable(ANIMALS[t.sp])) return toast('まだ解禁されていません', 'warn');
     r = placeAnimals(t.sp, wx, wy, U.mode);
     if (r.ok) { R.flash.push({x:wx, y:wy, t:performance.now()}); regZukan(ANIMALS[t.sp].id); const sw = ANIMALS[t.sp].swarm; toast(sw ? `${ANIMALS[t.sp].n}を約${r.n}匹、${r.cells}区画に放しました（-${r.price}pt）` : `${ANIMALS[t.sp].n}を${r.n}頭置きました（-${r.price}pt）`, 'good', 2500);
       const warn = sw ? '' : placementWarn(t.sp, wx, wy); if (warn) toast(warn, 'warn', 5000); }
-  } else if (t.kind === 'interv') { r = doInterv(t.id, wx, wy); if (r.ok) { R.flash.push({x:wx, y:wy, t:performance.now()}); buildPalette(); } }
+  } else if (t.kind === 'interv') { r = doInterv(t.id, wx, wy, INTERV[t.id].sized ? U.isz || 0 : 0); if (r.ok) { R.flash.push({x:wx, y:wy, t:performance.now()}); if (r.terrain) { R.rowPtr = 0; refreshTerrain(g.S.H); } buildPalette(); } }
   else if (t.kind === 'terrain') { paintTerrain(t.id, wx, wy, U.brush); R.rowPtr = 0; refreshTerrain(g.S.H); r = {ok:true}; }
   else { r = paintPlant(t.kind, t.id, wx, wy, U.brush); if (r.ok) { R.flash.push({x:wx, y:wy, t:performance.now()}); regZukan(t.id); refreshTerrain(Math.min(g.S.H, 40)); } }
   if (r && !r.ok) toast(r.msg, 'warn', 2500);
@@ -3487,12 +3766,12 @@ function placementWarn(sp, x, y) {
 function bindStage() {
   const cv = R.cv; const pts = new Map(); let drag = null, pinch = null, moved = false;
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.offsetX, e.offsetY]); moved = false;
-    if (pts.size === 1) drag = {x:e.offsetX, y:e.offsetY, cx:R.cam.x, cy:R.cam.y, paint:U.tool && U.tool.kind !== 'animal' && U.tool.kind !== 'interv' && e.button === 0};
+    if (pts.size === 1) drag = {x:e.offsetX, y:e.offsetY, cx:R.cam.x, cy:R.cam.y, paint:U.tool && U.tool.kind !== 'animal' && U.tool.kind !== 'interv' && !(U.viewOnly && U.tool.kind !== 'terrain') && e.button === 0};
     if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d:Math.hypot(a[0] - b[0], a[1] - b[1]), z:R.cam.z}; drag = null; } });
   cv.addEventListener('pointermove', e => {
     R.hover = s2w(e.offsetX, e.offsetY);
     if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.offsetX, e.offsetY]);
-    if (pinch && pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); R.cam.z = pinch.z * d / pinch.d; clampCam(); moved = true; return; }
+    if (pinch && pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch.d > 4 && d > 0) { R.cam.z = pinch.z * d / pinch.d; clampCam(); } else if (d > 4) { pinch.d = d; pinch.z = R.cam.z; } moved = true; return; }
     if (drag) { const dx = e.offsetX - drag.x, dy = e.offsetY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
       if (drag.paint && moved) { const [wx, wy] = s2w(e.offsetX, e.offsetY); if (!drag.last || Math.hypot(wx - drag.last[0], wy - drag.last[1]) > U.brush * 0.8) { drag.last = [wx, wy]; useTool(wx, wy); } return; }
       if (moved) { R.cam.x = drag.cx - dx / R.cam.z; R.cam.y = drag.cy - dy / R.cam.z; clampCam(); R.follow = false; } }
@@ -3510,13 +3789,15 @@ function pick(wx, wy) {
   for (const a of GS.animals) { if (a.dead || a.away) continue; const d = Math.hypot(a.x - wx, a.y - wy - ANIMALS[a.sp].sz * 0.3); if (d < bd) { bd = d; best = a; } }
   R.sel = best; R.tile = best ? null : tileOf(wx, wy); R.follow = false;
   if (best) regZukan(ANIMALS[best.sp].id);
-  updateInfo(true); if (window.innerWidth < 900) document.body.classList.add('show-right');
+  if (U.rtab !== 'obs') setRTab('obs'); updateInfo(true); if (window.innerWidth < 900) document.body.classList.add('show-right');
 }
 
 // ---------- 右パネル（個体・マスの詳細） ----------
 function bar(label, v, col) { const p = Math.max(0, Math.min(1, v)); return `<div class="meter"><span>${label}</span><div class="mbar"><i style="width:${p * 100}%;background:${col}"></i></div><b>${Math.round(p * 100)}</b></div>`; }
 function updateInfo(force) {
   const box = $('#info'); const g = GS; if (!g) return;
+  updatePaletteLive();
+  if (U.rtab === 'dash') { drawDash(force); return; }
   const a = R.sel;
   if (a && !a.dead) {
     const A = ANIMALS[a.sp]; const age = a.age / (g.Y * TPD);
@@ -3574,8 +3855,8 @@ function updateInfo(force) {
       <dt>小さな生き物</dt><dd>${[...SWARM.filter(sp => S.swm[sp] && S.swm[sp][c] > 0.01).map(sp => `${ANIMALS[sp].n} 約${Math.max(1, Math.round(S.swm[sp][c] * ANIMALS[sp].swarm.per))}匹`), ...(S.tad && S.tad[c] > 0.01 ? [`オタマジャクシ 約${Math.max(1, Math.round(S.tad[c] * 20))}匹`] : [])].join('・') || 'いない'}</dd>${(() => { const cs = GS.corpses.filter(c => Math.abs(c.x - (i % S.W) - 0.5) < 1.6 && Math.abs(c.y - ((i / S.W) | 0) - 0.5) < 1.6); return cs.length ? `<dt>死体</dt><dd>${cs.map(c => `${ANIMALS[c.sp].n}（${c.boneT !== undefined ? '骨だけ' : ['新鮮', 'やや腐敗', '腐敗'][rotStage(c)] + '・肉' + Math.round(c.meat / c.max * 100) + '%'}）`).join('・')}</dd>` : ''; })()}${S.burn[i] ? '<dt>火</dt><dd class="warn">燃えている！</dd>' : S.scar && S.scar[i] ? '<dt>焼け跡</dt><dd>野火の焼け跡（新芽が出やすい）</dd>' : ''}</dl>`;
   } else if (box.dataset.id !== 'none') {
     box.dataset.id = 'none';
-    box.innerHTML = `<h3>観察パネル</h3>${favBar()}<p class="muted">地図の生き物をクリックすると、名前・空腹・家族などがここに表示されます。地面をクリックすると、植物や土の様子がわかります。</p>
-      <div class="pyr" id="pyr"></div>`;
+    box.innerHTML = `<h3>観察</h3>${favBar()}<p class="muted">地図の生き物をクリックすると、名前・空腹・家族などがここに表示されます。地面をクリックすると、植物や土の様子がわかります。</p>
+      <p class="muted small">世界全体の様子は「ダッシュボード」タブで見られます。</p><div class="pyr" id="pyr"></div>`;
     bindFavBar();
   }
   if ($('#pyr')) drawPyramid();
@@ -3609,6 +3890,202 @@ function drawPyramid() {
     `<div class="prow"><span>生産者</span><div class="pbar"><i style="width:${Math.round((g.vegCover || 0) * 100)}%;background:#3e8e4a"></i></div><b>${Math.round((g.vegCover || 0) * 100)}%</b></div><p class="muted small">食物連鎖 ${g.chain}段・${g.speciesAlive || 0}種</p>`;
 }
 
+// ---------- ダッシュボード（いまの世界の様子・管理に必要なこと） ----------
+const CAUSE_ADVICE = {eaten:'天敵に食べられています。隠れる森や草むらを増やすか、天敵の数を見直しましょう', starve:'食べ物が足りていません。エサになる植物や獲物を増やしましょう', thirst:'水が足りていません。近くに水場をつくりましょう', old:'年をとって死んでいます。若い個体が育っているか見ましょう', disease:'病気が広がっています。数が多すぎるとうつりやすくなります', fire:'火事で死んでいます', flood:'洪水で死んでいます', cold:'寒さで死んでいます'};
+function recentDeaths(s) { const o = {}; for (const d of GS.dRecent || []) { const q = s === undefined ? null : d[s]; if (s === undefined) { for (const sp in d) for (const k in d[sp]) o[k] = (o[k] || 0) + d[sp][k]; } else if (q) for (const k in q) o[k] = (o[k] || 0) + q[k]; } return o; }
+function topCause(s) { const o = recentDeaths(s); let b = null, bv = 0; for (const k in o) if (o[k] > bv) { bv = o[k]; b = k; } return b; }
+function dashAlerts(n) {
+  const g = GS, out = [], push = (lv, text, extra = {}) => out.push(Object.assign({lv, text}, extra));
+  if (g.divLow > 0 && g.divNeed) { const dr = DIVER_RULES[g.settings.diverRule]; push(3, `動物の種類が${g.divKinds}種しかいません（必要${g.divNeed}種）。あと${Math.max(0, Math.ceil(dr.grace * g.Y - g.divLow))}日で回復しないと環境崩壊です`); }
+  for (const s in g.risk || {}) { const r = g.risk[s], A = ANIMALS[s]; if (!n[s]) continue; const c = topCause(+s); push(r.lv + 1, `${A.n}が絶滅しそうです：${r.why}`, {sp:+s, tip:/いません/.test(r.why) ? `${r.why.includes('メス') ? '♀' : '♂'}を1頭置くと持ち直せるかもしれません` : c ? CAUSE_ADVICE[c] : ''}); }
+  ANIMALS.forEach((A, s) => { if (A.invasive && n[s]) push(2, `外来種の${A.n}が${fmtN(n[s])}${A.swarm ? '匹' : '頭'}います。在来の生き物を追い出すかもしれません`, {sp:s, tip:'介入の「外来種の駆除」で減らせます'}); });
+  if (g.started && g.vegCover !== undefined && g.vegCover < 0.35) push(2, `草がかなり減っています（地面の${Math.round(g.vegCover * 100)}%）。草食動物が増えすぎているかもしれません`, {tip:'肉食動物を増やすか、草を植えましょう'});
+  { const L = g.hist.grass; if (L && L.length > g.Y && L[L.length - 1] !== null && L[L.length - 1] < L[L.length - 1 - Math.round(g.Y / 2)] * 0.7) push(1, '草の茂り具合が半年前より大きく減っています'); }
+  if (g.hist.tdmg && g.trees0) { const d = g.hist.tdmg[g.hist.tdmg.length - 1] || 0; if (d > g.trees0 * 0.15) push(1, `樹皮を食べられて傷んだ木が${fmtN(d)}本あります`, {tip:'シカなどが多すぎると森が弱ります'}); }
+  if (g.mods.drought) push(1, '日照りです。水場が干上がりやすくなっています', {tip:'水場づくりで、干上がらない池をつくれます'});
+  for (const f of g.forecast || []) { const E = EVENTS.find(e => e.id === f.id); if (E) push(1, `予報：${Math.max(0, Math.round(f.day - g.day))}日後に「${E.n}」が起きそうです`, {tip:E.d}); }
+  { const rd = recentDeaths(); let tot = 0; for (const k in rd) tot += rd[k]; if (tot >= 20 && (rd.starve || 0) > tot * 0.45) push(1, `この10日の死因は飢えが多くなっています（${rd.starve}頭）`, {tip:'食べ物より動物が多すぎます'}); if (tot >= 12 && (rd.thirst || 0) > tot * 0.3) push(1, `この10日に${rd.thirst}頭が渇きで死にました`, {tip:'水場を増やしましょう'}); }
+  return out.sort((a, b) => b.lv - a.lv);
+}
+function speciesRows(n) {
+  const sc = sexCounts(); const rows = n.map((v, s) => [s, v]).filter(([s, v]) => v > 0 || (GS.hist.pop[s] || []).some(x => x > 0));
+  rows.sort((p, q) => ANIMALS[q[0]].tier - ANIMALS[p[0]].tier || q[1] - p[1]); return rows.map(([s, v]) => ({s, v, sc:sc[s]}));
+}
+function speciesBarsHtml(n, big) {
+  const rows = speciesRows(n); if (!rows.length) return '<p class="muted small">まだ動物がいません</p>';
+  const mx = Math.max(...rows.map(r => r.v), 1), lg = v => Math.log10(1 + v) / Math.log10(1 + mx);
+  const risk = GS.risk || {};
+  return `<div class="sbars ${big ? 'big' : ''}">${rows.map(({s, v, sc}) => { const A = ANIMALS[s];
+    return `<button class="sbar ${v ? '' : 'gone'} ${risk[s] ? 'risk' : ''}" data-dsp="${s}" title="${A.n}：${v ? fmtN(v) : '絶滅'}${A.swarm ? '' : `（♂${sc[0]}・♀${sc[1]}）`}">
+      <img src="${animalIcon(s, 1)}" alt=""><span class="sn">${A.n}</span><span class="sb"><i style="width:${v ? Math.max(3, lg(v) * 100) : 0}%;background:${CATS[A.cat].col}"></i></span>
+      <b>${v ? fmtN(v) : '絶滅'}</b>${trendOf(s) || '<span></span>'}${big && !A.swarm ? `<small><span class="sex m">♂${sc[0]}</span> <span class="sex f">♀${sc[1]}</span></small>` : ''}</button>`; }).join('')}</div>
+    <p class="muted small">棒の長さは数の桁（1・10・100…）に合わせています。${risk && Object.keys(risk).length ? '<span class="risktag">赤い印</span>は絶滅のおそれがある種です。' : ''}</p>`;
+}
+function deathBarHtml() {
+  const rd = recentDeaths(); const ent = Object.entries(rd).sort((a, b) => b[1] - a[1]); const tot = ent.reduce((s, e) => s + e[1], 0);
+  if (!tot) return '<p class="muted small">この10日、死んだ動物はいません</p>';
+  return `<div class="stack">${ent.map(([k, v]) => `<i style="width:${v / tot * 100}%;background:${CAUSE_COL[k] || '#888'}" title="${CAUSE_JP[k] || k} ${v}頭"></i>`).join('')}</div><div class="legend">${ent.slice(0, 6).map(([k, v]) => `<span><i style="background:${CAUSE_COL[k] || '#888'}"></i>${CAUSE_JP[k] || k} ${v}</span>`).join('')}</div>`;
+}
+function drawDash(force) {
+  const g = GS, box = $('#dash'); if (!g || !box || box.hidden) return; const now = performance.now(); if (!force && now - (U.dashT || 0) < 1000) return; U.dashT = now;
+  if (!force && box.contains(document.activeElement) && document.activeElement.matches('input,select,textarea')) return;
+  const n = popCounts(); let tot = 0, kinds = 0; n.forEach((v, s) => { if (v && !ANIMALS[s].invasive) { kinds++; } if (!ANIMALS[s].swarm) tot += v; });
+  const dr = DIVER_RULES[g.settings.diverRule || 'off'], yr = g.day / g.Y; let need = 0, next = null; if (dr) for (const [y, k] of dr.steps) { if (yr >= y) need = k; else if (!next) next = [y, k]; }
+  const wet = g.mods.drought ? '日照り' : g.S.clim === 'sv' ? (g.sKey === 'dry' ? '乾季' : '雨季') : 'ふつう';
+  const al = dashAlerts(n); const hc = g.health > 60 ? 'ok' : g.health > 35 ? 'mid' : 'bad';
+  const tile = (lab, val, sub, cls = '') => `<div class="tile ${cls}"><span>${lab}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  box.innerHTML = `<div class="tiles">
+      ${tile('健康度', g.health, g.health > 60 ? 'よい状態' : g.health > 35 ? '少し不安定' : 'あぶない', hc)}
+      ${tile('動物の種類', kinds + '種', need ? `必要${need}種${next ? `・${next[0]}年目から${next[1]}種` : ''}` : next ? `${next[0]}年目から${next[1]}種必要` : '種類のルールなし', need && kinds < need ? 'bad' : '')}
+      ${tile('動物の数', fmtN(tot) + '頭', '小さな生き物は除く')}
+      ${tile('草の茂り', Math.round((g.vegCover || 0) * 100) + '%', '草が生えている地面', (g.vegCover || 0) < 0.35 ? 'bad' : (g.vegCover || 0) < 0.5 ? 'mid' : 'ok')}
+      ${tile('水', wet, g.S.clim === 'sv' ? '乾季は浅い水場が干上がる' : '日照りのとき浅い水場が干上がる', wet === 'ふつう' || wet === '雨季' ? '' : 'mid')}
+      ${tile('食物連鎖', (g.chain || 0) + '段', '長いほど豊かな生態系')}
+    </div>
+    ${obsMiniHtml()}
+    <h4>注意すること${al.length ? ` <span class="badge">${al.length}</span>` : ''}</h4>
+    ${al.length ? `<ul class="alerts">${al.slice(0, 8).map(a => `<li class="lv${a.lv}" ${a.sp !== undefined ? `data-dsp="${a.sp}"` : ''}>${a.sp !== undefined ? `<img src="${animalIcon(a.sp, 1)}" alt="">` : '<span class="ai">!</span>'}<div>${esc(a.text)}${a.tip ? `<small>${esc(a.tip)}</small>` : ''}</div></li>`).join('')}</ul>` : '<p class="okmsg">いまのところ、大きな心配はありません</p>'}
+    <h4>いまの数 <small class="muted">押すと地図で分布が見られます</small></h4>${speciesBarsHtml(n)}
+    <h4>この10日の死因</h4>${deathBarHtml()}
+    <div class="pyr" id="pyr"></div>`;
+  drawPyramid();
+}
+// ダッシュボードの「観察中」：選んでいる1頭の要約（くわしくは観察タブ）
+function obsMiniHtml() {
+  const a = R.sel; if (!a || a.dead) return `<div class="obsmini empty"><span>🔍</span><div>地図の生き物を押すと、ここに観察中の1頭が出ます</div></div>`;
+  const A = ANIMALS[a.sp], age = a.age / (GS.Y * TPD), mb = (l, v, c) => `<span class="mm"><i>${l}</i><b><u style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%;background:${c}"></u></b></span>`;
+  return `<button class="obsmini" data-obs="1"><img src="${animalIcon(a.sp, 1)}" alt=""><div><b>${esc(a.name)}</b> <small>${A.n}・<span class="sex ${a.sex ? 'f' : 'm'}">${a.sex ? '♀' : '♂'}</span>・${age.toFixed(1)}歳${a.fav ? '・★' : ''}</small>
+    <div class="st">${STATE_JP[a.state] || a.state}</div><div class="mms">${mb('満腹', hunger(a), '#e8a03a')}${A.aqua || A.thirst > 90 ? '' : mb('水分', a.wat, '#3d8fd1')}${mb('元気', a.hp, '#e0607a')}</div></div><span class="go">観察 ›</span></button>`;
+}
+// ダッシュボードで種を押すと、その種を選んで地図に分布を出す（「見るだけ」なので置かない）
+function focusSpecies(s) {
+  const A = ANIMALS[s]; U.tab = A.cat === 'insect' || A.cat === 'scav' || A.cat === 'aqua' || A.invasive ? 'other' : A.cat; if (!U.viewOnly) { U.viewOnly = true; U.viewAuto = true; } if (document.activeElement) document.activeElement.blur();
+  selectTool('animal', s); if (window.innerWidth < 900) document.body.classList.remove('show-right');
+}
+function setRTab(k) { U.rtab = k; document.querySelectorAll('[data-rtab]').forEach(b => { b.classList.toggle('on', b.dataset.rtab === k); b.setAttribute('aria-selected', b.dataset.rtab === k); });
+  $('#dash').hidden = k !== 'dash'; $('#info').hidden = k !== 'obs'; if (k === 'dash') drawDash(true); else updateInfo(true); }
+
+// ---------- 遊び方（ゲーム中もいつでも開ける） ----------
+const HOW_TABS = ['はじめに', '画面の見方', '置き方', '管理のしかた', '長く続けるコツ', '操作'];
+function sprImg(id, w = 40) { const s = SPI[id]; return s === undefined ? '' : `<img src="${animalIcon(s, 1)}" width="${w}" height="${w}" alt="${ANIMALS[s].n}">`; }
+// 画面の配置図（実際の画面と同じ並び）
+function howScreenFig() {
+  const shot = GS && R.cv && R.cv.width > 10 ? (() => { try { return R.cv.toDataURL('image/jpeg', 0.7); } catch (e) { return ''; } })() : '';
+  return `<figure class="hfig"><div class="mock">
+    <div class="m-top"><b>① 上のバー</b><span>▶ 1× 2× 5×</span><span>1年目 春3日</span><span>ポイント</span><span>健康度</span><span class="m-menu">図鑑 統計 … ♪</span></div>
+    <div class="m-left"><b>② パレット</b><div class="m-card">${sprImg('usagi', 22)}ノウサギ<small>いま 12頭</small></div><div class="m-card">${sprImg('shika', 22)}ニホンジカ<small>いま 5頭</small></div><div class="m-card">${sprImg('kitsune', 22)}キツネ<small>いま 2頭</small></div></div>
+    <div class="m-map" ${shot ? `style="background-image:url(${shot})"` : ''}><b>③ 地図</b>${shot ? '' : `<span class="m-ani">${sprImg('shika', 30)}${sprImg('usagi', 24)}${sprImg('kitsune', 26)}</span>`}<span class="m-zoom">＋<br>－<br>全体<br>中央</span><span class="m-mini">ミニマップ<br>と色分け</span></div>
+    <div class="m-right"><b>④ ダッシュボード／観察</b><div class="m-tiles"><i>健康度 72</i><i>動物 8種</i></div><div class="m-alert">⚠ キジが絶滅しそうです</div><div class="m-bars"><i style="width:80%"></i><i style="width:55%"></i><i style="width:30%"></i></div></div>
+    <div class="m-bottom"><b>⑤ グラフ</b><svg viewBox="0 0 200 40" preserveAspectRatio="none"><polyline points="0,30 30,22 60,12 90,20 120,28 150,18 200,10" fill="none" stroke="#2ca02c" stroke-width="2"/><polyline points="0,36 30,34 60,30 90,24 120,26 150,32 200,30" fill="none" stroke="#d62728" stroke-width="2"/></svg><b>⑥ 出来事</b></div>
+  </div><figcaption>${shot ? '③はいまの地図です。' : ''}スマホでは②④⑤は下のボタン（置く・ダッシュ・観察・グラフ）で開きます。</figcaption></figure>`;
+}
+function howWaveFig() {
+  const pts = (ph, amp, base) => Array.from({length:41}, (_, i) => `${i * 7.5},${(base - amp * Math.sin(i / 40 * 6.283 * 2 + ph)).toFixed(1)}`).join(' ');
+  return `<figure class="hfig"><svg viewBox="0 0 300 110" class="wave"><line x1="0" y1="100" x2="300" y2="100" stroke="currentColor" opacity=".3"/>
+    <polyline points="${pts(0, 32, 55)}" fill="none" stroke="#2ca02c" stroke-width="3"/><polyline points="${pts(-1.3, 18, 75)}" fill="none" stroke="#d62728" stroke-width="3"/>
+    <text x="4" y="14" fill="#2ca02c" font-size="11" font-weight="700">草食動物（ウサギ）</text><text x="160" y="14" fill="#d62728" font-size="11" font-weight="700">肉食動物（キツネ）</text></svg>
+    <figcaption>獲物が増える → 少しおくれて肉食が増える → 獲物が減る → 肉食も減る……という<b>波</b>がくり返されるのがふつうです。波が大きくなりすぎると、どちらかが絶滅します。</figcaption></figure>`;
+}
+function howPyrFig() {
+  const row = (w, col, t, ids) => `<div class="hp"><i style="width:${w}%;background:${col}"></i><span>${t}</span><span class="hp-ic">${ids.map(i => sprImg(i, 24)).join('')}</span></div>`;
+  return `<figure class="hfig">${row(22, '#c0392b', '頂点捕食者', ['kuma'])}${row(38, '#e07a3a', '肉食', ['kitsune', 'ten'])}${row(62, '#e8b33a', '小さな肉食・雑食', ['tanuki', 'hebi'])}${row(84, '#7cbf5a', '草食', ['usagi', 'shika', 'nezumi'])}${row(100, '#3e8e4a', '植物（生産者）', [])}
+    <figcaption>下の段ほど数が多いピラミッド形が安定のめやす。上の段が太くなったら、食べ物が足りなくなる前ぶれです。</figcaption></figure>`;
+}
+function howDashFig() {
+  return `<figure class="hfig"><div class="tiles mini"><div class="tile ok"><span>健康度</span><b>72</b><small>よい状態</small></div><div class="tile bad"><span>動物の種類</span><b>4種</b><small>必要5種</small></div><div class="tile mid"><span>草の茂り</span><b>41%</b></div><div class="tile"><span>水</span><b>乾季</b></div></div>
+    <ul class="alerts"><li class="lv3"><span class="ai">!</span><div>動物の種類が4種しかいません（必要5種）。あと30日で回復しないと環境崩壊です</div></li><li class="lv2">${sprImg('kiji', 30)}<div>キジが絶滅しそうです：この20日で40→9頭に減っています<small>天敵に食べられています。隠れる森や草むらを増やすか、天敵の数を見直しましょう</small></div></li></ul>
+    <figcaption>ダッシュボードの「注意すること」には、急に減っている種や、片方の性しかいない種が出ます。押すと地図でその種のいる場所が光ります。</figcaption></figure>`;
+}
+function howCardFig() {
+  return `<figure class="hfig"><div class="hcards"><div class="card"><img src="${animalIcon(SPI.usagi, 1)}" alt=""><span class="nm">ノウサギ</span><span class="cost">20pt</span><span class="cnt">いま 12頭</span></div>
+    <div class="card sel" aria-expanded="true"><img src="${animalIcon(SPI.kitsune, 1)}" alt=""><span class="nm">キツネ</span><span class="cost">60pt</span><span class="cnt">いま 4頭</span></div>
+    <div class="cardx"><p class="big2">4<small>頭</small> <span class="up">↑</span><span class="sexes"><span class="sex m">♂2</span><span class="sex f">♀2</span><span class="muted">子ども1</span></span></p><dl class="facts tight"><dt>食べる</dt><dd><span class="chip">ノウサギ <b>12</b></span><span class="chip">アカネズミ <b>800</b></span></dd><dt>天敵</dt><dd><span class="chip">ツキノワグマ <b>1</b></span></dd></dl></div></div>
+    <figcaption>カードを押すと開いて、♂♀の数・食べるもの・天敵がわかります。もう一度押すと閉じます。</figcaption></figure>`;
+}
+function howBody(k) {
+  const Y = GS ? GS.Y : 40;
+  return [
+    `<p class="hlead">植物・虫・動物を置いて、<b>食べる・食べられる</b>のつながり（食物連鎖）を保ちながら、生態系をできるだけ長く続けるゲームです。</p>
+     <div class="hsteps"><div><b>1</b>生き物を置く<small>左のパレットから選んで地図を押す</small></div><div><b>2</b>▶で時間を進める<small>1日は朝・昼・夜、1年は${Y}日</small></div><div><b>3</b>ようすを見る<small>ダッシュボードとグラフで確認</small></div><div><b>4</b>手助けする<small>介入・追加の配置で立て直す</small></div></div>
+     ${howPyrFig()}
+     <p>動物が1種類もいなくなるとゲームオーバーです。難易度によっては「何年目までに何種類以上」という<b>多様性のルール</b>もあります。1・3・5・10・20・30・50・100年の節目でポイントと新しい生き物がもらえます。</p>
+     <div class="row"><button class="btn primary" data-how-tut>🎓 小さな地図でチュートリアルをやってみる</button></div>`,
+    `${howScreenFig()}<dl class="facts hdl"><dt>①</dt><dd>再生・速さ・日付・ポイント・健康度。右はしのメニューで図鑑・統計・設定・保存・遊び方・BGM。</dd>
+     <dt>②</dt><dd>置ける生き物のカード。カードには<b>いまの数</b>が出ます。押すと開いて♂♀の数・食べるもの・天敵がわかり、地図にその種の分布が表示されます。</dd>
+     <dt>③</dt><dd>大地。ドラッグで移動、ホイールや2本指で拡大。迷子になったら右上の「全体」「中央」。右下のミニマップのボタンで、植生・水・土・数・危険・虫の色分けを重ねられます。</dd>
+     <dt>④</dt><dd><b>ダッシュボード</b>：世界全体の健康度・種類・注意すること・種ごとの数の棒グラフ・死因。<b>観察</b>：地図で選んだ1頭のくわしいようす（満腹・水分・家族・食べたもの）。</dd>
+     <dt>⑤⑥</dt><dd>数の移り変わりのグラフと、生まれた・死んだ・天気などの出来事。</dd></dl>`,
+    `${howCardFig()}<ul class="help"><li><b>動物</b>：「ペア」「群れ」「♂だけ」「♀だけ」を選んで地図を押します。好きな地形（森・草原・水辺など）の近くに置くと定着しやすくなります。</li>
+     <li><b>植物・虫・菌類</b>：ブラシで塗るように広げます。ブラシの大きさは上のつまみで変えられます。</li>
+     <li><b>見るだけ</b>：パレットの「👁 見るだけ」をオンにすると、カードを選んでも置かずに分布だけを見られます。</li>
+     <li><b>分布の見え方</b>：動物は黄色い輪、植物・虫・ネズミや魚のような群れで数える生き物は<b>色の濃さ</b>で多いところがわかります。</li>
+     <li><b>おすすめ配置</b>：始める前なら、ポイント内でバランスよく自動で置けます。</li></ul>`,
+    `${howDashFig()}<ul class="help"><li><b>ダッシュボードをこまめに見る</b>：⚠が出たら、その種のカードを開いて「食べるもの」と「天敵」の数をくらべましょう。</li>
+     <li><b>介入</b>（ポイントを使う）：雨を降らせる、<b>水場づくり</b>（小・中・大・特大から大きさを選べる）、<b>陸地づくり</b>（池や湿地を埋める）、病気を止める、外来種の駆除など。</li>
+     <li><b>統計</b>：個体数の長いグラフ・いまの数の棒グラフ・死因・食物網・年表が見られます。</li>
+     <li><b>図鑑</b>：生き物の好物や暮らし方。カードの「図鑑で見る」からも開けます。</li>
+     <li><b>水と季節</b>：アフリカ型の乾季や日本型の日照りでは、浅い「季節の水場」が干上がります。水場が遠いと渇きで死ぬ動物が増えます。</li></ul>`,
+    `${howWaveFig()}<ol class="help"><li><b>下から順に</b>：まず草と草食動物を増やし、数が落ち着いてから肉食動物を少しだけ置く。</li>
+     <li><b>肉食は少なめに</b>：肉食が多すぎると獲物を食べつくし、自分たちも飢えます。草食10頭に肉食1頭くらいがめやす。</li>
+     <li><b>逃げ場をつくる</b>：森・草むら・岩場があると、獲物が隠れられて全滅しにくくなります。</li>
+     <li><b>水場は分散</b>：大きな池を1つより、小さな水場をいくつか。乾季・日照りでも干上がらない「水場づくり」の池が頼りになります。</li>
+     <li><b>冬と乾季に備える</b>：食べ物が減る季節の前に数を増やしすぎない。ドングリや木の実の木があると冬を越しやすい。</li>
+     <li><b>♂と♀</b>：残りが少なくなったら、ダッシュボードで「メスがいません」などを確認して、足りない方を1頭置きましょう。</li>
+     <li><b>食べ物には少し余裕がある</b>：動物は満腹のあとも少しだけ食べだめ・飲みだめができます（体が大きいほど多め）。数日の不作ならもちこたえます。</li>
+     <li><b>死体も大事</b>：カラスやハゲワシ、ハイエナは死体を食べて片づけます。死体が減ると土が肥えて草がよく育ちます。</li></ol>`,
+    `<dl class="facts hdl"><dt>移動</dt><dd>ドラッグ／矢印キー／ミニマップを押す</dd><dt>拡大・縮小</dt><dd>ホイール／2本指／＋－ボタン。「全体」で全体表示、「中央」で真ん中に戻す</dd><dt>再生・停止</dt><dd>▶ボタン／スペースキー</dd><dt>速さ</dt><dd>1〜5キー</dd><dt>選択の解除</dt><dd>Escキー（カードをもう一度押しても閉じる）</dd><dt>追いかける</dt><dd>観察中にFキー</dd><dt>図鑑</dt><dd>Zキー</dd></dl>`,
+  ][k];
+}
+function showHow(k = 0, back) {
+  openModal(`<h2>遊び方</h2><div class="ztabs" role="tablist">${HOW_TABS.map((t, i) => `<button role="tab" class="${i === k ? 'on' : ''}" data-how="${i}" aria-selected="${i === k}">${t}</button>`).join('')}</div>
+    <div class="how">${howBody(k)}</div>
+    <div class="row end">${k > 0 ? `<button class="btn" data-how="${k - 1}">◀ ${HOW_TABS[k - 1]}</button>` : ''}${k < HOW_TABS.length - 1 ? `<button class="btn" data-how="${k + 1}">${HOW_TABS[k + 1]} ▶</button>` : ''}<button class="btn primary" id="hOk">${back ? 'もどる' : '閉じる'}</button></div>`, 'wide');
+  document.querySelectorAll('[data-how]').forEach(b => b.onclick = () => { showHow(+b.dataset.how, back); $('#modal .sheet').scrollTop = 0; });
+  $('#hOk').onclick = () => back ? back() : closeModal();
+  const t = document.querySelector('[data-how-tut]'); if (t) t.onclick = startTutorial;
+}
+
+// ---------- チュートリアル（小さな地図で、やりながら覚える） ----------
+const TUT = [
+  {t:'ようこそ！', d:'この小さな里山で、生き物の暮らしを育ててみましょう。目標は、食べる・食べられるのつながりを保って、生き物を絶やさないことです。', hl:null},
+  {t:'地図を動かそう', d:'地図をドラッグすると動き、ホイール（スマホは2本指）で拡大・縮小できます。迷子になったら右上の「全体」や「中央」を押しましょう。', hl:'.zoom'},
+  {t:'ウサギを選ぼう', d:'左のパレットの「草食」タブで「ノウサギ」のカードを押してください。カードが開いて、食べるものや天敵が見られます。', hl:'#left', mob:'#mobL', tab:'herb', ok:() => U.tool && U.tool.kind === 'animal' && ANIMALS[U.tool.sp].id === 'usagi' && !U.viewOnly},
+  {t:'ウサギを置こう', d:'草の多い緑の場所を押すと、オスとメスのペアが置かれます。2組置いてみましょう。', hl:'#stage', ok:() => cntOf('usagi') >= 4, prog:() => `${Math.min(4, cntOf('usagi'))} / 4頭`},
+  {t:'キツネを置こう', d:'「肉食」タブの「キツネ」を選んで、ウサギから少しはなれた場所に1組置きましょう。肉食動物は少なめがコツです。', hl:'#left', mob:'#mobL', tab:'carn', ok:() => cntOf('kitsune') >= 2, prog:() => `${Math.min(2, cntOf('kitsune'))} / 2頭`},
+  {t:'時間を進めよう', d:'上の ▶ を押すと時間が進みます。速さは 1× 2× 5× … で変えられます。', hl:'.speed', ok:() => U.playing},
+  {t:'生き物を観察しよう', d:'地図の動物を押すと、右の「観察」に満腹度・水分・家族などが出ます。（Escキーやカードをもう一度押すと選択が外れます）', hl:'#stage', mob:'#mobR', ok:() => R.sel && !R.sel.dead, pre:() => { U.tool = null; R.brush = null; R.focus = null; buildPalette(); }},
+  {t:'ダッシュボードを見よう', d:'右の「ダッシュボード」では、世界全体の健康度・注意すること・種ごとの数がわかります。タブを押してみましょう。', hl:'#rtabs', mob:'#mobD', ok:() => U.rtab === 'dash'},
+  {t:'分布を見よう', d:'ダッシュボードの「いまの数」で種の名前を押すと、地図でその種のいる場所が光ります。どれか押してみましょう。', hl:'#dash', mob:'#mobD', ok:() => !!R.focus},
+  {t:'水場をつくろう', d:'「介入」タブの「水場づくり」を選び、大きさ（小〜特大）を決めて地図を押すと池ができます。水場が遠いと動物は渇いてしまいます。', hl:'#left', mob:'#mobL', tab:'interv', ok:() => (GS.interv.pond || 0) > 0},
+  {t:'グラフで波を読もう', d:'下のグラフで、ウサギとキツネの数の移り変わりを見られます。獲物が増えると少しおくれて肉食が増える「波」がポイントです。少し速くして見てみましょう。', hl:'#bottom', mob:'#mobB'},
+  {t:'チュートリアル完了！', d:'あとは自由に生き物を増やしてみましょう。困ったらメニューの「遊び方」をいつでも開けます。⚠が出たらダッシュボードを確認してください。', hl:null, last:true},
+];
+function cntOf(id) { const s = SPI[id]; let n = 0; for (const a of GS.animals) if (!a.dead && a.sp === s) n++; return n; }
+function startTutorial() {
+  U.daySec = 24; U.editor = false;
+  const o = {clim:'jp', template:'satoyama', size:96, diff:'easy', seed:'チュートリアル', daysPerYear:40, startPts:3000, settings:Object.assign({}, DIFF.easy.preset, {diverRule:'off', overRule:'none'})};
+  closeModal(); startGame(o); GS.unlockYear = Math.max(GS.unlockYear, 1); GS.tutorial = true; GS.settings.autoPause = {crisis:false, extinct:false, forecast:false, milestone:false, fav:false}; showHint('');
+  U.tut = {k:0}; U.tab = 'herb'; buildPalette(); tutShow();
+}
+function tutShow() {
+  const T = U.tut; let el = $('#tut'); if (!T) { if (el) el.remove(); document.querySelectorAll('.tut-hl').forEach(e => e.classList.remove('tut-hl')); return; }
+  const s = TUT[T.k]; if (s.pre) s.pre(); if (s.tab && U.tab !== s.tab) { U.tab = s.tab; buildPalette(); }
+  if (!el) { el = document.createElement('div'); el.id = 'tut'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-live', 'polite'); $('#stage').appendChild(el); }
+  el.innerHTML = `<div class="tut-k">チュートリアル ${T.k + 1} / ${TUT.length}</div><h3>${s.t}</h3><p>${s.d}</p><div class="tut-p" id="tutP"></div>
+    <div class="tut-b"><button class="btn sm" id="tutQuit">${s.last ? '閉じる' : 'やめる'}</button>${s.last ? '<button class="btn sm" id="tutHow">遊び方を見る</button>' : ''}${!s.ok || s.last ? `<button class="btn sm primary" id="tutNext">${s.last ? '自由に遊ぶ' : '次へ'}</button>` : ''}</div>`;
+  $('#tutQuit').onclick = () => { U.tut = null; tutShow(); };
+  if ($('#tutNext')) $('#tutNext').onclick = () => { if (s.last) { U.tut = null; tutShow(); } else { T.k++; tutShow(); } };
+  if ($('#tutHow')) $('#tutHow').onclick = () => { U.tut = null; tutShow(); showHow(0); };
+  document.querySelectorAll('.tut-hl').forEach(e => e.classList.remove('tut-hl'));
+  const mob = window.innerWidth < 900; const hs = mob && s.mob ? s.mob : s.hl; if (hs) { const h = $(hs); if (h) h.classList.add('tut-hl'); }
+  T.t0 = performance.now();
+}
+function tutTick() {
+  const T = U.tut; if (!T || !GS) return; const s = TUT[T.k];
+  if (s.prog && $('#tutP')) $('#tutP').textContent = s.prog();
+  if (s.ok && performance.now() - T.t0 > 600 && s.ok()) { T.k++; toast('よくできました！', 'good', 1800); tutShow(); }
+}
+
 // ---------- グラフとログ ----------
 // 種ごとに見分けやすい色（同じ食性でも別の色）
 const SP_PAL = ['#1f77b4','#d62728','#2ca02c','#ff7f0e','#9467bd','#8c564b','#e377c2','#17becf','#bcbd22','#7f7f7f','#393b79','#637939','#8c6d31','#843c39','#7b4173','#3182bd','#e6550d','#31a354','#756bb1','#636363'];
@@ -3618,6 +4095,7 @@ function drawGraph() {
   cv.width = Math.max(10, r.width * dpr); cv.height = Math.max(10, r.height * dpr); const x = cv.getContext('2d'); x.scale(dpr, dpr);
   const W = r.width, H = r.height, g = GS; x.clearRect(0, 0, W, H);
   const css = getComputedStyle(document.body); const ink = css.getPropertyValue('--muted').trim() || '#667';
+  if (U.graph === 'now') return drawNowBars(x, W, H, ink);
   let series = [];
   if (U.graph === 'animal') { const n = popCounts(); series = n.map((v, s) => [s, v]).filter(([s]) => g.hist.pop[s].some(v => v > 0)).sort((p, q) => q[1] - p[1]).slice(0, 7).map(([s]) => ({n:ANIMALS[s].n, d:g.hist.pop[s], c:spColor(s), hl:R.sel && R.sel.sp === s}));
     if (R.sel && !series.some(s => s.hl)) series.push({n:ANIMALS[R.sel.sp].n, d:g.hist.pop[R.sel.sp], c:'#f4b41a', hl:true}); }
@@ -3635,6 +4113,17 @@ function drawGraph() {
   for (const s of series) { x.strokeStyle = s.c; x.lineWidth = s.hl ? 3 : 1.8; x.beginPath(); for (let k = from; k < len; k++) { const v = s.d[k] || 0; k === from ? x.moveTo(X(k), Y(v)) : x.lineTo(X(k), Y(v)); } x.stroke(); labels.push({y:Y(s.d[len - 1] || 0), s}); }
   { const top = pad.t + 4, bot = H - pad.b + 2; labels.sort((p, q) => p.y - q.y); for (let k = 0; k < labels.length; k++) labels[k].y = Math.max(labels[k].y, k ? labels[k - 1].y + 12 : top); for (let k = labels.length - 1; k >= 0; k--) labels[k].y = Math.min(labels[k].y, k < labels.length - 1 ? labels[k + 1].y - 12 : bot); }
   for (const l of labels) { x.fillStyle = l.s.c; x.font = '11px sans-serif'; x.fillText(`${l.s.n} ${U.graph === 'animal' ? (l.s.d[len - 1] || 0) : Math.round((l.s.d[len - 1] || 0) * 100) + '%'}`, W - pad.r + 6, Math.min(H - 4, Math.max(12, l.y + 4))); }
+}
+// いまの数（種ごとの横棒・対数の長さ）
+function drawNowBars(x, W, H, ink) {
+  const n = popCounts(), rows = speciesRows(n).filter(r => r.v > 0); x.font = '11px sans-serif';
+  if (!rows.length) { x.fillStyle = ink; x.fillText('まだ動物がいません', 12, H / 2); return; }
+  const cols = rows.length > 8 && W > 520 ? 2 : 1, per = Math.ceil(rows.length / cols), rh = Math.max(9, Math.min(20, (H - 6) / per)), cw = W / cols, mx = Math.max(...rows.map(r => r.v));
+  rows.forEach((r, k) => { const cx = Math.floor(k / per) * cw, y = 3 + (k % per) * rh, A = ANIMALS[r.s], lw = 74, nw = 48, bw = cw - lw - nw - 14;
+    x.fillStyle = ink; x.textBaseline = 'middle'; x.fillText(A.n.length > 7 ? A.n.slice(0, 7) + '…' : A.n, cx + 4, y + rh / 2);
+    x.fillStyle = CATS[A.cat].col; x.fillRect(cx + lw, y + 2, Math.max(2, Math.log10(1 + r.v) / Math.log10(1 + mx) * bw), rh - 4);
+    x.fillStyle = (GS.risk || {})[r.s] ? '#e0523a' : ink; x.textAlign = 'right'; x.fillText(fmtN(r.v), cx + cw - 8, y + rh / 2); x.textAlign = 'left'; });
+  x.textBaseline = 'alphabetic';
 }
 function renderLog() {
   const g = GS; const list = (U.logFilter === 'extinct' && g.extLog ? g.extLog : g.log).filter(e => U.logFilter === 'all' || (U.logFilter === 'fav' ? e.kind === 'fav' : U.logFilter === 'extinct' ? e.kind === 'extinct' && /絶滅|いなくなり|環境崩壊/.test(e.text || '') : e.kind !== 'fav' && e.kind !== 'season')).slice(-60).reverse();
@@ -3773,12 +4262,13 @@ function drawZukanMap(sp) {
 
 // ---------- 統計 ----------
 function showStats(tab = 'pop') {
-  const g = GS; const tabs = [['pop','個体数'],['death','死因'],['web','食物網'],['hist','年表'],['ach','実績']];
+  const g = GS; const tabs = [['pop','個体数'],['now','いまの数'],['death','死因'],['web','食物網'],['hist','年表'],['ach','実績']];
   let body = '';
   if (tab === 'pop') body = `<div class="gtools" role="group" aria-label="グラフの表示"><button class="btn" data-gz="in">＋ 拡大</button><button class="btn" data-gz="out">－ 縮小</button><button class="btn" data-gz="all">全期間</button><button class="btn" data-gz="5">直近5年</button><button class="btn" data-gz="1">直近1年</button>
     <label>目盛り <select id="gScale"><option value="lin" ${U.prefs.gScale2 !== 'log' ? 'selected' : ''}>ふつう（数の大きさそのまま）</option><option value="log" ${U.prefs.gScale2 === 'log' ? 'selected' : ''}>対数（1・10・100…の目盛りで、小さい数も見やすい）</option></select></label>
     <label>高さ <select id="gH"><option value="260">小</option><option value="380" ${!U.prefs.gH || U.prefs.gH == 380 ? 'selected' : ''}>中</option><option value="560" ${U.prefs.gH == 560 ? 'selected' : ''}>大</option></select></label></div>
     <div class="gwrap"><canvas id="sGraph" aria-label="個体数のグラフ（ホイールで拡大、ドラッグで移動）"></canvas></div><div class="gleg" id="gLeg"></div><p class="muted small">グラフの上でホイール（2本指）を回すと拡大・縮小、ドラッグで左右に動かせます。種の名前（またはグラフの線）を押すとその種を強調、もう一度押すと元に戻ります。×で隠せます。</p>`;
+  if (tab === 'now') body = `<p class="muted small">いまの世界にいる動物の数です。長さは数の桁（1・10・100…）に合わせています。押すと地図でその種の分布が見られます。</p>${speciesBarsHtml(popCounts(), true)}`;
   if (tab === 'death') { const rows = ANIMALS.map((A, s) => [A, g.deaths[s]]).filter(([, d]) => Object.keys(d).length);
     body = rows.length ? `<table class="dt"><thead><tr><th>種</th><th>内訳</th></tr></thead><tbody>${rows.map(([A, d]) => { const tot = Object.values(d).reduce((s, v) => s + v, 0); return `<tr><td>${A.n}<small> ${tot}頭</small></td><td><div class="stack">${Object.entries(d).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<i style="width:${v / tot * 100}%;background:${CAUSE_COL[k] || '#999'}" title="${CAUSE_JP[k] || k} ${v}"></i>`).join('')}</div></td></tr>`; }).join('')}</tbody></table><p class="legend">${Object.entries(CAUSE_JP).map(([k, n]) => `<span><i style="background:${CAUSE_COL[k]}"></i>${n}</span>`).join('')}</p>` : '<p class="muted">まだ死んだ生き物はいません。</p>'; }
   if (tab === 'web') body = `<div class="gtools"><button class="btn" data-wz="1.25">＋ 拡大</button><button class="btn" data-wz="0.8">－ 縮小</button><button class="btn" data-wz="0">元の大きさ</button></div><div class="web" id="web"></div><p class="muted small">矢印は「食べられる → 食べる」。太いほどこの世界でよく狩られています。灰色は今いない種。</p>`;
@@ -3790,6 +4280,7 @@ function showStats(tab = 'pop') {
   openModal(`<h2>統計</h2><div class="ztabs">${tabs.map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" data-st="${k}">${n}</button>`).join('')}</div>${body}`, 'wide');
   document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => showStats(b.dataset.st));
   if (tab === 'pop') bindBigGraph();
+  if (tab === 'now') $('#modalBody').onclick = e => { const b = e.target.closest('[data-dsp]'); if (b) { closeModal(); focusSpecies(+b.dataset.dsp); } };
   if (tab === 'web') { drawWeb(); document.querySelectorAll('[data-wz]').forEach(b => b.onclick = () => { const k = +b.dataset.wz; U.webZ = k ? Math.max(0.6, Math.min(3, (U.webZ || 1) * k)) : 1; drawWeb(); }); }
 }
 const CAUSE_COL = {eaten:'#c0392b', starve:'#e8a03a', thirst:'#3d8fd1', old:'#9a9a9a', disease:'#7cbf3a', fire:'#e0523a', flood:'#2a6fb0', hib:'#8a6ad0', fight:'#6a3a2a', poison:'#a03ab0', removed:'#444', away:'#6ab0c8'};
@@ -3960,15 +4451,76 @@ function reflection() {
 }
 
 // ---------- 環境音（WebAudioで小さく合成） ----------
-const SND = {ctx:null, next:0};
+const SND = {ctx:null, next:0, bus:null};
+// ---------- 環境音（鳥・虫・カエル・雨・風）：耳ざわりにならないよう、やわらかい音にまとめる ----------
+function sndInit() {
+  const c = SND.ctx; if (SND.bus || !c) return;
+  // 全体：高い音をおさえるフィルター → 音量の山をならすコンプレッサー
+  const bus = c.createGain(), lp = c.createBiquadFilter(), comp = c.createDynamicsCompressor();
+  lp.type = 'lowpass'; lp.frequency.value = 5000; lp.Q.value = 0.4; comp.threshold.value = -26; comp.ratio.value = 3; comp.attack.value = 0.02; comp.release.value = 0.4;
+  bus.gain.value = 0; bus.connect(lp); lp.connect(comp); comp.connect(c.destination); SND.bus = bus;
+  // 3秒のピンクノイズ（雨・風・セミの元）。ループの継ぎ目が目立たないよう両端をなじませる
+  const len = c.sampleRate * 3 | 0, buf = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); let b0 = 0, b1 = 0, b2 = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0526; d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.11; }
+    const fade = c.sampleRate * 0.25 | 0; for (let i = 0; i < fade; i++) { const k = i / fade; d[len - fade + i] = d[len - fade + i] * (1 - k) + d[i] * k; } }
+  SND.noiseBuf = buf;
+  const loop = (...filters) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.loopEnd = 3 - 0.25; s.playbackRate.value = 0.9 + Math.random() * 0.2; let n = s; for (const f of filters) { n.connect(f); n = f; } const g = c.createGain(); g.gain.value = 0; n.connect(g); g.connect(bus); s.start(); return {g}; };
+  const bq = (type, f, q = 0.7) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
+  SND.rain = loop(bq('highpass', 280), bq('lowpass', 2300), bq('peaking', 900));       // ざあざあ
+  SND.drip = loop(bq('bandpass', 3200, 1.2));                                            // 雨つぶ（強い雨のときだけ少し）
+  SND.wind = loop(bq('lowpass', 380), bq('lowpass', 500));                               // 風
+  { const am = c.createGain(); am.gain.value = 0.55; const lfo = c.createOscillator(); lfo.frequency.value = 26; const dep = c.createGain(); dep.gain.value = 0.45; lfo.connect(dep); dep.connect(am.gain); lfo.start();
+    SND.cic = loop(bq('bandpass', 3900, 3), bq('lowpass', 4600), am); }                 // セミ（ジー）
+}
+function sndLevel(node, v, tc = 1.2) { if (node) node.g.gain.setTargetAtTime(v, SND.ctx.currentTime, tc); }
+// やわらかい1音（なめらかな立ち上がりと減衰・軽いビブラート・左右の位置）
+function sndTone(t, f0, f1, dur, vol, pan = 0, vib = 0, type = 'sine') {
+  const c = SND.ctx, o = c.createOscillator(), g = c.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.9);
+  if (vib) { const l = c.createOscillator(), d = c.createGain(); l.frequency.value = vib; d.gain.value = f0 * 0.025; l.connect(d); d.connect(o.frequency); l.start(t); l.stop(t + dur + 0.05); }
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.03, dur * 0.3)); g.gain.setTargetAtTime(0.0001, t + dur * 0.55, dur * 0.18);
+  let out = g; if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; }
+  o.connect(g); out.connect(SND.bus); o.start(t); o.stop(t + dur + 0.3);
+}
+const SONGS = {
+  // スズメ：チュン、チュチュン
+  sparrow(t, p) { const n = 2 + (Math.random() * 3 | 0); for (let k = 0; k < n; k++) { const f = 2900 + Math.random() * 400; sndTone(t + k * (0.13 + Math.random() * 0.06), f, f * 0.82, 0.075, 0.022, p, 0); } },
+  // ウグイス：ホーー、ホケキョ
+  uguisu(t, p) { sndTone(t, 1050, 1180, 0.85, 0.026, p, 5); sndTone(t + 0.98, 1700, 1750, 0.1, 0.022, p); sndTone(t + 1.12, 2300, 2050, 0.13, 0.024, p); sndTone(t + 1.29, 2150, 1650, 0.32, 0.024, p, 7); },
+  // シジュウカラ：ツーピー、ツーピー
+  tit(t, p) { for (let k = 0; k < 3; k++) { sndTone(t + k * 0.42, 3300, 3200, 0.13, 0.016, p); sndTone(t + k * 0.42 + 0.16, 2300, 2250, 0.16, 0.018, p); } },
+  // ハト（サバンナの朝・昼）：ポーポー
+  dove(t, p) { for (let k = 0; k < 2; k++) { sndTone(t + k * 0.75, 560, 500, 0.32, 0.03, p, 4); sndTone(t + k * 0.75 + 0.36, 480, 450, 0.34, 0.026, p, 4); } },
+  // カラス：カァー（やわらかめ）
+  crow(t, p) { const n = 2 + (Math.random() * 2 | 0); for (let k = 0; k < n; k++) sndTone(t + k * 0.5, 620, 520, 0.34, 0.012, p, 0, 'triangle'); },
+  // スズムシ：リーン（震える音）
+  suzu(t, p) { for (let k = 0; k < 2 + (Math.random() * 2 | 0); k++) sndTone(t + k * 0.55, 3300, 3300, 0.38, 0.0075, p, 38); },
+  // コオロギ：コロコロ
+  korogi(t, p) { for (let k = 0; k < 6; k++) sndTone(t + k * 0.055, 2900, 2850, 0.035, 0.007, p); },
+  // カエル：ケロケロ（低くてまるい音）
+  frog(t, p) { for (let k = 0; k < 3 + (Math.random() * 3 | 0); k++) sndTone(t + k * 0.16, 260 + Math.random() * 30, 210, 0.09, 0.03, p, 0, 'triangle'); },
+};
 function soundTick() {
-  const v = U.prefs.vol ?? 0.5; if (!v || !SND.ctx || !GS || !U.playing) return; const c = SND.ctx, now = c.currentTime; if (now < SND.next) return;
-  const g = GS; SND.next = now + 0.6 + Math.random() * 1.6;
-  const beep = (f0, f1, dur, type = 'sine', vol = 0.05) => { const o = c.createOscillator(), gn = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, now); o.frequency.exponentialRampToValueAtTime(f1, now + dur); gn.gain.setValueAtTime(0, now); gn.gain.linearRampToValueAtTime(vol * v, now + 0.02); gn.gain.exponentialRampToValueAtTime(0.0001, now + dur); o.connect(gn).connect(c.destination); o.start(now); o.stop(now + dur + 0.05); };
-  if (g.weather.rain && !g.weather.snow) { const b = c.createBuffer(1, c.sampleRate * 0.8, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.3; const s = c.createBufferSource(), f = c.createBiquadFilter(), gn = c.createGain(); f.type = 'lowpass'; f.frequency.value = 1200; gn.gain.value = 0.05 * v; s.buffer = b; s.connect(f).connect(gn).connect(c.destination); s.start(now); return; }
-  if (g.phase === 0 && Math.random() < 0.8) { beep(2600 + Math.random() * 800, 3400, 0.12); setTimeout(() => SND.ctx && beep(3000, 2400, 0.1), 160); }
-  else if (g.phase === 1 && g.sKey === 'summer') beep(4200, 4100, 0.5, 'sawtooth', 0.012);
-  else if (g.phase === 2 && (g.sKey === 'autumn' || g.sKey === 'summer' || g.S.clim === 'sv')) { for (let k = 0; k < 3; k++) setTimeout(() => SND.ctx && beep(4800, 4700, 0.05, 'triangle', 0.02), k * 90); }
+  const c = SND.ctx; if (!c || !GS) return; sndInit(); if (!SND.bus) return;
+  const v = U.prefs.vol ?? 0.5, live = v > 0 && U.playing && $('#modal').hidden && !document.hidden, g = GS, now = c.currentTime;
+  SND.bus.gain.setTargetAtTime(live ? v * 1.6 : 0, now, live ? 0.6 : 0.35);   // 一時停止中はそっと消える
+  if (!live) return;
+  const sv = g.S.clim === 'sv', rain = g.weather.rain && !g.weather.snow ? (g.mods.drought ? 0.45 : 1) : 0;
+  sndLevel(SND.rain, rain * 0.09, 2.2); sndLevel(SND.drip, rain > 0.8 ? 0.012 + Math.random() * 0.01 : 0, 1.5);
+  const windy = g.sKey === 'winter' || g.sKey === 'dry' || g.weather.snow; sndLevel(SND.wind, windy ? 0.03 + Math.random() * 0.05 : 0.008, 2.5);
+  const cicada = !sv && g.sKey === 'summer' && g.phase === 1 && !rain; sndLevel(SND.cic, cicada ? 0.008 + Math.random() * 0.012 : 0, 2.5);
+  if (now < SND.next) return; SND.next = now + 1.2 + Math.random() * 3.2;
+  const n = g.lastN || [], has = id => SPI[id] !== undefined && n[SPI[id]] > 0, t = now + 0.05, p = Math.random() * 1.4 - 0.7;
+  if (rain > 0.8 && Math.random() < 0.6) { if (!sv && g.phase !== 1 && has('kaeru')) SONGS.frog(t, p); return; }
+  if (g.phase === 0 || (g.phase === 1 && Math.random() < 0.45)) {
+    if (sv) { if (Math.random() < 0.6) SONGS.dove(t, p); else SONGS.sparrow(t, p); return; }
+    if (g.sKey === 'winter' && Math.random() < 0.5) return;
+    const r = Math.random(); if (g.sKey === 'spring' && r < 0.35) SONGS.uguisu(t, p); else if (r < 0.55) SONGS.tit(t, p); else if (r < 0.7 && has('karasu')) SONGS.crow(t, p); else SONGS.sparrow(t, p);
+  } else if (g.phase === 2) {
+    if (!sv && g.sKey === 'winter') return;
+    if (!sv && (g.sKey === 'summer' || g.sKey === 'spring') && has('kaeru') && Math.random() < 0.5) SONGS.frog(t, p);
+    else if (sv || g.sKey === 'autumn' || g.sKey === 'summer') (Math.random() < 0.5 ? SONGS.suzu : SONGS.korogi)(t, p);
+  }
 }
 
 // ---------- BGM（WebAudioでやさしいメロディーを合成） ----------
@@ -4015,7 +4567,7 @@ function frame(now) {
   refreshTerrain(Math.ceil(GS.S.H / (U.speed >= 100 ? 6 : 24)));
   draw(now);
   frames++; if (frames % 6 === 0) drawMini();
-  if (now - uiT > 250) { uiT = now; updateTop(); updateInfo(); flushLog(); crisisCheck(); soundTick(); }
+  if (now - uiT > 250) { uiT = now; updateTop(); updateInfo(); flushLog(); crisisCheck(); soundTick(); tutTick(); }
   if (frames % 40 === 0) drawGraph();
 }
 function flushLog() { if (U.logBuf && U.logBuf.length) { U.logBuf.length = 0; renderLog(); } }
@@ -4032,25 +4584,35 @@ function bindUI() {
   $('#mBgm').onclick = () => setBgm(!U.prefs.bgm); $('#mBgm').setAttribute('aria-pressed', U.prefs.bgm ? 'true' : 'false');
   { const arm = () => { if (U.prefs.bgm && !BGM.timer) BGM.start(); }; addEventListener('pointerdown', arm, {once:true}); addEventListener('keydown', arm, {once:true}); }
   $('#mZukan').onclick = () => showZukan('animal'); $('#mStats').onclick = () => showStats('pop'); $('#mSettings').onclick = () => showSettings('event');
-  $('#mSave').onclick = () => showSaves(false); $('#mNew').onclick = () => confirmBox('いまのゲームを終えて、新しいゲームを始めますか？（保存していない進み具合は失われます）', () => showStart(false)); $('#mHelp').onclick = showHelp;
+  $('#mSave').onclick = () => showSaves(false); $('#mNew').onclick = () => confirmBox('いまのゲームを終えて、新しいゲームを始めますか？（保存していない進み具合は失われます）', () => showStart(false)); $('#mHelp').onclick = () => showHow(0);
   $('#ptabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; U.tab = b.dataset.tab; buildPalette(); };
   $('#pbody').addEventListener('click', e => {
     const m = e.target.closest('[data-mode]'); if (m) { U.mode = m.dataset.mode; buildPalette(); return; }
-    const c = e.target.closest('.card'); if (!c) return; if (c.classList.contains('locked')) { toast('まだ解禁されていません。年数の節目で解禁されます', 'warn'); return; } selectTool(c.dataset.kind, c.dataset.id);
+    const z = e.target.closest('[data-isz]'); if (z) { U.isz = +z.dataset.isz; R.brush = toolBrush(); buildPalette(); return; }
+    const ac = e.target.closest('[data-act]'); if (ac) { if (ac.dataset.act === 'zukan') { const [k, id] = ac.dataset.z.split(':'); showZukan(k, id); } else if (ac.dataset.act === 'find') findSpecies(+ac.dataset.sp); return; }
+    const c = e.target.closest('.card'); if (!c) return;
+    if (U.viewAuto) { U.viewAuto = false; U.viewOnly = false; } /* ダッシュボードから一時的に「見るだけ」にしていたら元にもどす */
+    if (c.classList.contains('sel') && c.dataset.kind !== 'interv' && c.dataset.kind !== 'terrain') { U.tool = null; R.brush = null; buildPalette(); showHint(''); return; } /* もう一度押すと閉じる */
+    if (c.classList.contains('locked')) { toast('まだ解禁されていません。年数の節目で解禁されます', 'warn'); return; } selectTool(c.dataset.kind, c.dataset.id);
   });
-  $('#pbody').addEventListener('input', e => { if (e.target.id === 'brushR') { U.brush = +e.target.value; $('#brushV').textContent = U.brush; if (R.brush) R.brush = U.tool && U.tool.kind === 'insect' ? Math.max(IC / 2, U.brush) : U.brush; } });
+  $('#pbody').addEventListener('change', e => { if (e.target.id === 'viewOnly') { U.viewOnly = e.target.checked; R.brush = toolBrush(); if (U.tool) selectTool(U.tool.kind, U.tool.id); } });
+  $('#pbody').addEventListener('input', e => { if (e.target.id === 'brushR') { U.brush = +e.target.value; $('#brushV').textContent = U.brush; R.brush = toolBrush(); } });
   document.querySelectorAll('[data-layer]').forEach(b => b.onclick = () => { R.layer = R.layer === b.dataset.layer ? null : b.dataset.layer; R.layerT = 0; document.querySelectorAll('[data-layer]').forEach(x => x.classList.toggle('on', x.dataset.layer === R.layer)); $('#layerName').textContent = R.layer ? LAYERS[R.layer].n : ''; });
   document.querySelectorAll('[data-graph]').forEach(b => b.onclick = () => { U.graph = b.dataset.graph; document.querySelectorAll('[data-graph]').forEach(x => x.classList.toggle('on', x === b)); drawGraph(); });
   document.querySelectorAll('[data-logf]').forEach(b => b.onclick = () => { U.logFilter = b.dataset.logf; document.querySelectorAll('[data-logf]').forEach(x => x.classList.toggle('on', x === b)); renderLog(); });
   $('#log').onclick = e => { const li = e.target.closest('[data-aid]'); if (!li) return; const a = GS.animals.find(q => q.id === +li.dataset.aid && !q.dead); if (a) { R.sel = a; R.cam.x = a.x; R.cam.y = a.y; R.cam.z = Math.max(R.cam.z, 14); updateInfo(true); } else toast('その個体はもういません', 'warn', 2000); };
-  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('.x')) { if (!$('#modal').classList.contains('start-modal') || GS) closeModal(); } });
-  $('#mobL').onclick = () => { document.body.classList.toggle('show-left'); document.body.classList.remove('show-right'); };
-  $('#mobR').onclick = () => { document.body.classList.toggle('show-right'); document.body.classList.remove('show-left'); };
-  $('#mobB').onclick = () => document.body.classList.toggle('show-bottom');
-  $('#zoomIn').onclick = () => { R.cam.z *= 1.4; clampCam(); }; $('#zoomOut').onclick = () => { R.cam.z /= 1.4; clampCam(); }; $('#zoomFit').onclick = fitCamera;
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('.x')) { if (GS) closeModal(); else if (!$('#modal').classList.contains('start-modal')) showStart(true); } /* ゲーム前は開始画面へもどる */ });
+  // スマホ：下のボタンでパネルを切り替える（もう一度押すと閉じる）
+  const mob = (k, rt) => { const B = document.body; const open = k === 'left' ? B.classList.contains('show-left') : k === 'bottom' ? B.classList.contains('show-bottom') : B.classList.contains('show-right') && U.rtab === rt;
+    B.classList.remove('show-left', 'show-right'); if (k === 'bottom') B.classList.toggle('show-bottom', !open); else if (!open) { B.classList.add('show-' + k); if (rt) setRTab(rt); }
+    document.querySelectorAll('#mobnav button').forEach(b => b.classList.remove('on')); const on = B.classList.contains('show-left') ? '#mobL' : B.classList.contains('show-right') ? (U.rtab === 'dash' ? '#mobD' : '#mobR') : null; if (on) $(on).classList.add('on'); if (B.classList.contains('show-bottom')) $('#mobB').classList.add('on'); };
+  $('#mobL').onclick = () => mob('left'); $('#mobR').onclick = () => mob('right', 'obs'); $('#mobD').onclick = () => mob('right', 'dash'); $('#mobB').onclick = () => mob('bottom');
+  $('#rtabs').onclick = e => { const b = e.target.closest('[data-rtab]'); if (b) setRTab(b.dataset.rtab); };
+  $('#dash').addEventListener('click', e => { if (e.target.closest('[data-obs]')) { setRTab('obs'); return; } const b = e.target.closest('[data-dsp]'); if (b) focusSpecies(+b.dataset.dsp); });
+  $('#zoomIn').onclick = () => { R.cam.z *= 1.4; clampCam(); }; $('#zoomOut').onclick = () => { R.cam.z /= 1.4; clampCam(); }; $('#zoomFit').onclick = fitCamera; $('#zoomCenter').onclick = centerCamera;
   window.addEventListener('keydown', e => {
     if (e.target.matches('input,select,textarea')) return;
-    if (!$('#modal').hidden) { if (e.key === 'Escape' && GS) closeModal(); return; }
+    if (!$('#modal').hidden) { if (e.key === 'Escape') { if (GS) closeModal(); else if (!$('#modal').classList.contains('start-modal')) showStart(true); } return; }
     if (e.key === ' ') { e.preventDefault(); setPlaying(!U.playing); }
     else if ('12345'.includes(e.key)) setSpeed([1, 2, 5, 10, 100]['12345'.indexOf(e.key)]);
     else if (e.key === 'Escape') { U.tool = null; R.brush = null; R.sel = null; R.follow = false; buildPalette(); showHint(''); updateInfo(true); }
@@ -4059,21 +4621,9 @@ function bindUI() {
     else if (e.key === 'z' || e.key === 'Z') showZukan('animal');
     else if (e.key.startsWith('Arrow')) { const k = 40 / R.cam.z * (+(U.prefs.scroll || 1)); if (e.key === 'ArrowLeft') R.cam.x -= k; if (e.key === 'ArrowRight') R.cam.x += k; if (e.key === 'ArrowUp') R.cam.y -= k; if (e.key === 'ArrowDown') R.cam.y += k; clampCam(); }
   });
-  const unlockAudio = () => { if (!SND.ctx) { try { SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } };
+  const unlockAudio = () => { if (!SND.ctx) { try { SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (SND.ctx && SND.ctx.state === 'suspended') SND.ctx.resume().catch(() => {}); };
   window.addEventListener('pointerdown', unlockAudio, {once:true});
-  const ro = new ResizeObserver(() => { resizeView(); drawGraph(); }); ro.observe($('#stage')); ro.observe($('#graph'));
-}
-function showHelp() {
-  openModal(`<h2>遊び方</h2>
-    <ol class="help"><li><b>置く</b>：左のパレットで生き物を選び、地図をクリック。動物は「ペア」「群れ」「♂だけ」「♀だけ」で置けます。植物・虫・菌類はブラシで塗るように広げます。</li>
-    <li><b>進める</b>：▶ で時間が進みます。速さは1×〜100×。1日は朝・昼・夜、1年は${GS ? GS.Y : 40}日です。</li>
-    <li><b>見守る</b>：生き物をクリックすると、空腹・水分・体力・眠気や家族がわかります。★でお気に入りにすると、出来事がログに残ります。</li>
-    <li><b>支える</b>：「介入」タブで雨を降らせたり、水場を作ったり、病気を止めたりできます（ポイントを使います）。</li>
-    <li><b>目標</b>：動物を絶やさずに、何年続けられるか。1・3・5・10・20・30・50・100年の節目でポイントと新しい生き物がもらえます。</li></ol>
-    <h3>コツ</h3><ul class="help"><li>まず草と草食動物を増やし、あとから肉食動物を置くと安定しやすい。</li><li>肉食動物が多すぎると獲物が減り、肉食動物も飢える。グラフで波を読んで先回りしよう。</li><li>冬（乾季）は食べ物が減る。ササや木の多い森、水場の近くが命綱。</li><li>死体はハイエナ・ハゲワシ・カラスが片付け、残りは虫や菌類が分解して土の栄養になる。</li></ul>
-    <h3>操作</h3><p class="muted">ドラッグで移動、ホイール（2本指）でズーム、右下のミニマップで移動。キー：スペース＝再生/停止、1〜5＝速度、Esc＝解除、F＝追いかける、Z＝図鑑。</p>
-    <div class="row end"><button class="btn primary" id="hOk">わかった</button></div>`, 'wide');
-  $('#hOk').onclick = closeModal;
+  const ro = new ResizeObserver(() => { resizeView(); drawGraph(); document.documentElement.style.setProperty('--toph', $('#top').offsetHeight + 'px'); }); ro.observe($('#stage')); ro.observe($('#graph')); ro.observe($('#top'));
 }
 function boot(data) {
   loadPrefs(); applyDisplayPrefs();
